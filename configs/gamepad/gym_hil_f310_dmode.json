@@ -1,0 +1,50 @@
+{
+  "default": {
+    "axes": {
+      "left_x": 0,
+      "left_y": 1,
+      "right_x": 2,
+      "right_y": 3
+    },
+    "buttons": {
+      "x": 0,
+      "a": 1,
+      "b": 2,
+      "y": 3,
+      "lb": 4,
+      "rb": 5,
+      "lt": 6,
+      "rt": 7
+    },
+    "axis_inversion": {
+      "left_x": true,
+      "left_y": true,
+      "right_x": false,
+      "right_y": true
+    }
+  },
+  "Logitech Dual Action": {
+    "axes": {
+      "left_x": 0,
+      "left_y": 1,
+      "right_x": 2,
+      "right_y": 3
+    },
+    "buttons": {
+      "x": 0,
+      "a": 1,
+      "b": 2,
+      "y": 3,
+      "lb": 4,
+      "rb": 5,
+      "lt": 6,
+      "rt": 7
+    },
+    "axis_inversion": {
+      "left_x": true,
+      "left_y": true,
+      "right_x": false,
+      "right_y": true
+    }
+  }
+}
