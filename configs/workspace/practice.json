@@ -1,0 +1,29 @@
+{
+  "created": "2026-11-25T13:22:39",
+  "provisional": true,
+  "urdf": "/home/jin/SO-ARM100/Simulation/SO101/so101_new_calib.urdf",
+  "target_frame_name": "gripper_frame_link",
+  "calibration_id": "hil_follower",
+  "end_effector_bounds": {
+    "min": [
+      0.1463,
+      -0.0932,
+      -0.052
+    ],
+    "max": [
+      0.4652,
+      0.3455,
+      0.18
+    ]
+  },
+  "fixed_reset_joint_positions": [
+    -7.12,
+    -48.7,
+    59.74,
+    30.11,
+    -4.79,
+    28.18
+  ],
+  "note": "연습용: provisional.json(2026-11-25 13:22 손 측정)에서 z만 조정. 테이블 표면 z=-0.062 (x=0.338에서 그리퍼 끝 접촉, 읽기 전용 측정) -> z 최저 = 테이블+1cm, z 최고 = 테이블 위 24cm",
+  "table_z": -0.062
+}
