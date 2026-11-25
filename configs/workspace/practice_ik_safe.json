@@ -1,0 +1,36 @@
+{
+  "created": "2026-11-25T13:22:39",
+  "provisional": true,
+  "urdf": "/home/jin/SO-ARM100/Simulation/SO101/so101_new_calib.urdf",
+  "target_frame_name": "gripper_frame_link",
+  "calibration_id": "hil_follower",
+  "end_effector_bounds": {
+    "min": [
+      0.23,
+      -0.09,
+      -0.052
+    ],
+    "max": [
+      0.36,
+      0.18,
+      0.11
+    ]
+  },
+  "fixed_reset_joint_positions": [
+    -7.12,
+    -48.7,
+    59.74,
+    30.11,
+    -4.79,
+    28.18
+  ],
+  "note": "연습용 IK 안전 범위: practice.json(손 측정 + 테이블 z 측정)에서 시작 자세 기준 IK 부드러움 지도를 보고 앞뒤를 줄임 (받침 가까이·너무 먼 곳에서 IK 해가 뒤집힘). 바닥은 테이블+1cm 유지",
+  "table_z": -0.062,
+  "ik_safe": {
+    "source": "configs/workspace/practice_ik_safe.json",
+    "max_joint_step_deg": 12.0,
+    "max_err_mm": 5.0,
+    "step_m": 0.009,
+    "grid": 5
+  }
+}
