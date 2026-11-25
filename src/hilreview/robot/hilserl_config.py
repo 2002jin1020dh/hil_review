@@ -54,11 +54,26 @@ def _set_path(d: dict, dotted: str, value: Any) -> None:
     cur[keys[-1]] = value
 
 
-def make_record_config(env_base: Mapping, repo_id: str, root: str, num_episodes: int, device: str = "cuda") -> dict:
+def apply_workspace(env: dict, workspace: Mapping, use_reset_pose: bool = True) -> dict:
+    """Fill end_effector_bounds (and the reset pose) measured by scripts/measure_workspace.py into an env dict."""
+    if workspace.get("target_frame_name") != get_path(env, "processor.inverse_kinematics.target_frame_name"):
+        raise ValueError("workspace was measured for a different end-effector frame")
+    b = workspace["end_effector_bounds"]
+    if not all(lo < hi for lo, hi in zip(b["min"], b["max"])):
+        raise ValueError(f"invalid bounds {b}")
+    _set_path(env, "processor.inverse_kinematics.end_effector_bounds", {"min": list(b["min"]), "max": list(b["max"])})
+    if use_reset_pose:
+        _set_path(env, "processor.reset.fixed_reset_joint_positions", list(workspace["fixed_reset_joint_positions"]))
+    return env
+
+
+def make_record_config(env_base: Mapping, repo_id: str, root: str, num_episodes: int, device: str = "cuda",
+                       mode: str | None = "record") -> dict:
+    """mode="record": demo recording; mode=None: teleoperation only (practice, nothing is saved)."""
     env = copy.deepcopy(dict(env_base))
     env.pop("type", None)  # GymManipulatorConfig.env is HILSerlRobotEnvConfig itself (not a choice type)
     _set_path(env, "processor.reward_classifier.pretrained_path", None)  # demos: human buttons only
-    return {"mode": "record", "device": device, "env": env,
+    return {"mode": mode, "device": device, "env": env,
             "dataset": {"repo_id": repo_id, "root": str(root), "task": env.get("task") or "",
                         "num_episodes_to_record": int(num_episodes), "push_to_hub": False}}
 

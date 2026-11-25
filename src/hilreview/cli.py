@@ -375,9 +375,16 @@ def _report_hilserl(cfg: dict, online: bool, path: str, kind: str) -> None:
 def cmd_hilserl_config(a) -> int:
     from hilreview.robot.hilserl_config import load_json, make_record_config, make_train_config
 
+    from hilreview.robot.hilserl_config import apply_workspace
+
     env = load_json(a.env_base)
-    if a.kind == "record":
-        cfg = make_record_config(env, a.repo_id, a.root, a.num_episodes)
+    if a.workspace:
+        apply_workspace(env, load_json(a.workspace), use_reset_pose=not a.no_reset_pose)
+    if a.max_relative_target is not None:
+        env["robot"]["max_relative_target"] = a.max_relative_target
+    if a.kind in ("record", "teleop"):
+        cfg = make_record_config(env, a.repo_id, a.root or "/tmp/hil_teleop_unused", a.num_episodes,
+                                 mode="record" if a.kind == "record" else None)
     else:
         if not a.run_id:
             raise SystemExit("--kind train에는 --run-id (블라인드 순서표의 ID)가 필요합니다")
@@ -386,7 +393,7 @@ def cmd_hilserl_config(a) -> int:
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     Path(a.out).write_text(json.dumps(cfg, indent=2))
     print(f"HIL-SERL {a.kind} 설정 -> {a.out}")
-    _report_hilserl(cfg, a.kind == "train", a.out, a.kind)
+    _report_hilserl(cfg, a.kind == "train", a.out, "train" if a.kind == "train" else "record")
     return 0
 
 
@@ -595,7 +602,12 @@ def build_parser() -> argparse.ArgumentParser:
     cc.set_defaults(fn=cmd_classifier_config)
 
     hc = sub.add_parser("hilserl-config", help="HIL-SERL 녹화/온라인 설정 생성 (공통 기본 파일에서, D-38)")
-    hc.add_argument("--kind", required=True, choices=["record", "train"])
+    hc.add_argument("--kind", required=True, choices=["record", "train", "teleop"],
+                    help="teleop = 녹화 없이 게임패드 조종만 (연습)")
+    hc.add_argument("--workspace", default=None, help="measure_workspace.py 결과: 작업 범위·시작 자세를 채움")
+    hc.add_argument("--no-reset-pose", action="store_true", help="시작 자세를 넣지 않음 (리셋 때 팔이 움직이지 않음)")
+    hc.add_argument("--max-relative-target", type=float, default=None,
+                    help="한 스텝에 관절이 움직일 수 있는 최대 각도(도) — 연습용 안전장치")
     hc.add_argument("--env-base", default="configs/hilserl/env_base.json")
     hc.add_argument("--train-base", default="configs/hilserl/train_base.json")
     hc.add_argument("--out", required=True)

@@ -107,3 +107,23 @@ def test_lerobot_parses_generated_configs(bases, artifacts, tmp_path):
     cfg = validate_with_lerobot(tr, "train")
     cfg.validate()
     assert cfg.wandb.mode == "offline" and cfg.policy.storage_device == "cpu"
+
+
+def test_workspace_and_teleop(bases):
+    from hilreview.robot.hilserl_config import apply_workspace
+
+    env, _ = bases
+    ws = {"target_frame_name": "gripper_frame_link", "end_effector_bounds": {"min": [0.1, -0.1, 0.0],
+          "max": [0.3, 0.1, 0.15]}, "fixed_reset_joint_positions": [0, -60, 60, 70, 0, 20]}
+    e = apply_workspace(json.loads(json.dumps(env)), ws)
+    assert get_path(e, "processor.inverse_kinematics.end_effector_bounds")["max"] == [0.3, 0.1, 0.15]
+    assert get_path(e, "processor.reset.fixed_reset_joint_positions") == [0, -60, 60, 70, 0, 20]
+    e2 = apply_workspace(json.loads(json.dumps(env)), ws, use_reset_pose=False)
+    assert get_path(e2, "processor.reset.fixed_reset_joint_positions") is None
+    tele = make_record_config(e2, "hil/x", "/tmp/x", 1, mode=None)
+    assert tele["mode"] is None and set(missing_fields(tele, online=False)) == {
+        "env.processor.image_preprocessing.crop_params_dict", "env.processor.reset.fixed_reset_joint_positions"}
+    with pytest.raises(ValueError, match="frame"):
+        apply_workspace(json.loads(json.dumps(env)), {**ws, "target_frame_name": "gripper"})
+    with pytest.raises(ValueError, match="invalid"):
+        apply_workspace(json.loads(json.dumps(env)), {**ws, "end_effector_bounds": {"min": [1, 0, 0], "max": [0, 1, 1]}})
