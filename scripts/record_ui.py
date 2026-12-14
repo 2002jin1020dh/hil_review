@@ -19,7 +19,6 @@ reset_and_build_transition, step_env_and_process_transition)와 LeRobotDataset�
 게임패드: RB 누른 채 조종, RT 닫기, LT 열기 (D-41), Y 성공으로 끝, A 실패로 끝, X 다시 하기, B 다음 녹화 시작.
 """
 
-from __future__ import annotations
 
 import argparse
 import json
