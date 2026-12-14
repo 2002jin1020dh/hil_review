@@ -1,0 +1,41 @@
+{
+  "created": "2026-12-14T15:45:00",
+  "provisional": false,
+  "source": "lerobot-find-joint-limits (리더로 팔로워 조종, max_relative_target 15), ~/research/logs/find_limits_1214_1544.txt",
+  "urdf": "/home/jin/SO-ARM100/Simulation/SO101/so101_new_calib.urdf",
+  "target_frame_name": "gripper_frame_link",
+  "calibration_id": "hil_follower",
+  "end_effector_bounds": {
+    "min": [
+      0.1502,
+      -0.1467,
+      -0.028
+    ],
+    "max": [
+      0.2911,
+      0.1628,
+      0.1707
+    ]
+  },
+  "fixed_reset_joint_positions": [
+    -7.12,
+    -52.04,
+    41.1,
+    68.44,
+    -1.45,
+    98.39
+  ],
+  "note": "포스트잇 10곳(당긴 배치) + 용기 위를 리더로 훑은 범위. 시작 자세는 record_positions.py 0단계에서 기록 | 시작 자세: 2026-12-14 15:53 record_positions 0단계 (포스트잇들 위, 끝단 z 약 테이블+17cm)",
+  "start_ee": [
+    0.2067,
+    0.0212,
+    0.1001
+  ],
+  "ik_safe": {
+    "source": "configs/workspace/leader_1214.json",
+    "max_joint_step_deg": 20.0,
+    "max_err_mm": 5.0,
+    "step_m": 0.009,
+    "grid": 4
+  }
+}
