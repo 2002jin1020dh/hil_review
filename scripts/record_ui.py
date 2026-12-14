@@ -94,6 +94,7 @@ button:disabled{background:#444;color:#888}
 <div id="info"><span id="ep"></span> &nbsp; <span id="timer"></span><br>
 <span id="posline"></span><br><span id="modeline" style="font-size:26px"></span><br>
 <span id="rule" style="color:#9cf"></span><br>
+<div id="warn" style="color:#fff;background:#c0392b;font-size:24px;font-weight:bold;padding:0 8px;display:inline-block"></div><br>
 <button id="go" onclick="fetch('/start',{method:'POST'})">녹화 시작 (Enter / 게임패드 B)</button>
 <div id="hist"></div></div>
 <div id="row"><div class="cam">정면<img id="f"></div><div class="cam">손목<img id="w"></div></div>
@@ -106,6 +107,7 @@ async function tick(){
   document.getElementById('posline').innerHTML= s.position?`물체 자리: <b class="pos">${s.position}번</b>`:'';
   document.getElementById('modeline').innerHTML = s.mode?`이번 에피소드: <b>${s.mode}</b>`:'';
   document.getElementById('rule').textContent = s.rule||'';
+  document.getElementById('warn').textContent = s.warning||'';
   document.getElementById('go').disabled = s.phase!='waiting';
   document.getElementById('hist').innerHTML = s.history.map(h=>`<span>${h}</span>`).join('');
   const t=Date.now(); document.getElementById('f').src='/img/front.jpg?'+t; document.getElementById('w').src='/img/wrist.jpg?'+t;
@@ -320,6 +322,7 @@ def run(cfg, extra) -> None:
             secs = time.perf_counter() - t0
             reward = float(transition[TransitionKey.REWARD])
             rerecord = transition[TransitionKey.INFO].get(TeleopEvents.RERECORD_EPISODE, False)
+            mismatch, warn = False, None
             if rerecord:
                 dataset.clear_episode_buffer()
                 how = "다시(X)"
@@ -327,18 +330,27 @@ def run(cfg, extra) -> None:
                 ui.set(phase="saving", message="저장 중...")
                 dataset.save_episode()
                 how = "성공(Y)" if reward > 0 else ("시간 초과" if truncated and not terminated else "실패(A)")
+                # button vs intended collection mode (the Y reward is never used as a label, but keep it consistent)
+                mismatch = bool(mode) and ((mode == "success_attempt") != (how == "성공(Y)")) and how != "시간 초과"
+                warn = (f"주의: 직전 에피소드는 '{MODES[mode][0]}'인데 {how}로 끝났습니다. "
+                        + ("실패 장면은 A로 끝내 주세요." if mode != "success_attempt" else "성공 장면은 Y로 끝내 주세요.")
+                        ) if mismatch else None
+                if mismatch:
+                    print("  " + warn)
                 pos_log.append({"episode_index": episode_idx, "session_id": extra.session, "collection_mode": mode,
-                                "position": pos, "result": how, "seconds": round(secs, 1)})
+                                "position": pos, "result": how, "seconds": round(secs, 1),
+                                "button_mismatch": mismatch})
                 pos_log_path.write_text(json.dumps({"dataset_root": str(cfg.dataset.root), "seed": extra.seed,
                                                     "positions_spec": extra.positions, "modes_spec": extra.modes,
                                                     "episodes": pos_log}, indent=2, ensure_ascii=False))
                 episode_idx += 1
                 pos = next(positions)
                 mode = next(modes)
-            history.append(f"{len(history) + 1}: {how} {secs:.0f}s" + (f" @{pos_log[-1]['position']}번"
+            history.append(("⚠ " if (not rerecord and mismatch) else "") + f"{len(history) + 1}: {how} {secs:.0f}s" + (f" @{pos_log[-1]['position']}번"
                                                                          if (not rerecord and pos_log[-1]['position']) else ""))
             print(f"  -> {how}, {secs:.1f}초 (저장 {episode_idx}/{total})")
-            ui.set(saved=episode_idx, history=history[-30:], phase="resetting", message="시작 자세로 이동 중...")
+            ui.set(saved=episode_idx, history=history[-30:], phase="resetting", message="시작 자세로 이동 중...",
+                   warning=(None if rerecord else warn))
             if episode_idx < total:
                 transition = gm.reset_and_build_transition(env, env_processor, action_processor)
         ui.set(phase="done", message=f"끝: {episode_idx}개 저장. 데이터 정리 중...")
