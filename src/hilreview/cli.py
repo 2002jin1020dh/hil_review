@@ -457,7 +457,7 @@ def build_parser() -> argparse.ArgumentParser:
     rv.add_argument("--out", required=True)
     rv.add_argument("--reviewer-id", required=True)
     rv.add_argument("--vlm", help="vlm_suggestions.jsonl (pool_review only)")
-    rv.add_argument("--viewer", default="print", choices=["print", "xdg-open", "open"])
+    rv.add_argument("--viewer", default="print", choices=["print", "eog", "xdg-open", "open"])
     rv.add_argument("--filmstrip-dir", default="review_filmstrips")
     rv.add_argument("--order-seed", type=int, default=77)
     rv.add_argument("--repeat-fraction", type=float, default=0.3)

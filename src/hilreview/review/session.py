@@ -106,16 +106,39 @@ def render_filmstrip(keyframes: Sequence[Keyframe], vlm_labels: Sequence[Label |
 
 def make_display(out_dir: Path, viewer: str = "print", camera: str | None = None,
                  print_fn: Callable[[str], None] = print) -> Callable:
-    """Display callback: render the filmstrip, then print its path or open it (xdg-open / open)."""
+    """Display callback: render the filmstrip, then print its path or open it (eog: one window, replaced per
+    episode; xdg-open / open: a new window each time)."""
+
+    state: dict = {"proc": None}
+
+    def _close_previous() -> None:
+        proc = state["proc"]
+        if proc is not None and proc.poll() is None:
+            proc.terminate()
+            try:
+                proc.wait(timeout=2)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+        state["proc"] = None
+
+    if viewer == "eog":
+        import atexit
+
+        atexit.register(_close_previous)
 
     def display(episode: Episode, keyframes: Sequence[Keyframe], vlm_labels: Sequence[Label | None] | None) -> None:
+        _close_previous()  # "eog": one window at a time; the previous episode's picture closes when the next opens
         png = render_filmstrip(keyframes, vlm_labels, out_dir / f"{episode.episode_id}.png", camera)
         if png is None:
             print_fn("(Pillow가 없어 키프레임 모음 그림을 만들 수 없습니다. 프레임 파일 경로:)")
             for i, kf in enumerate(keyframes):
                 print_fn(f"  #{i}: {dict(kf.frame_refs)}")
             return
-        if viewer in ("xdg-open", "open") and shutil.which(viewer):
+        if viewer == "eog" and shutil.which("eog"):
+            # own process (-n = new instance) so it can be closed when the next episode is shown
+            state["proc"] = subprocess.Popen(["eog", "-n", str(png)], stdout=subprocess.DEVNULL,
+                                             stderr=subprocess.DEVNULL)
+        elif viewer in ("xdg-open", "open") and shutil.which(viewer):
             subprocess.Popen([viewer, str(png)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         print_fn(f"키프레임 모음 그림: {png}")
 
