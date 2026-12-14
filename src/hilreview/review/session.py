@@ -39,6 +39,17 @@ _LETTER = {"S": Label.SUCCESS, "F": Label.FAILURE, "A": Label.AMBIGUOUS, "I": La
 _SHORT = {Label.SUCCESS: "S", Label.FAILURE: "F", Label.AMBIGUOUS: "A", Label.INVALID: "I", None: "?"}
 
 
+def _vlm_summary(vlm_labels) -> str:
+    """Readable VLM proposal: first success index instead of a long F/S string (reviewers should not count letters)."""
+    codes = "".join(_SHORT[x] for x in vlm_labels)
+    if "S" not in codes:
+        return "성공 없음 (n과 같음)  ->  맞으면 Enter"
+    first = codes.index("S")
+    tail = codes[first:]
+    note = "" if set(tail) == {"S"} else f"  (주의: #{first} 뒤에 S 아닌 장면 섞임: {tail})"
+    return f"첫 성공 #{first}{note}  ->  맞으면 Enter, 다르면 번호나 n"
+
+
 def parse_command(cmd: str, n: int, vlm_labels: Sequence[Label | None] | None) -> tuple[str, list[Label] | None, str]:
     """Return (action, labels, message); action in {label, skip, quit, help, error}."""
     c = cmd.strip()
@@ -205,7 +216,7 @@ class ReviewSession:
                 vlm_labels = [None if self.vlm.get(k.sample_id) is None else self.vlm[k.sample_id].label for k in kfs]
             self.display_fn(by_id[eid], kfs, vlm_labels)
             self.print_fn(f"[{len(done) + len(out) + 1}] 에피소드 {eid}: 키프레임 {len(kfs)}개" +
-                          ("" if vlm_labels is None else "   VLM: " + "".join(_SHORT[x] for x in vlm_labels)))
+                          ("" if vlm_labels is None else "   VLM: " + _vlm_summary(vlm_labels)))
             started, t0 = self.wallclock(), self.clock()
             while True:
                 action, labels, msg = parse_command(self.input_fn("> "), len(kfs), vlm_labels)
