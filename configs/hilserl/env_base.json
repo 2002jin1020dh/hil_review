@@ -53,7 +53,7 @@
     },
     "reset": {
       "fixed_reset_joint_positions": null,
-      "reset_time_s": 5.0,
+      "reset_time_s": 15.0,
       "control_time_s": 30.0,
       "terminate_on_success": true
     },
