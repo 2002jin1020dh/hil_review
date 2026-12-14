@@ -12,10 +12,11 @@ reset_and_build_transition, step_env_and_process_transition)와 LeRobotDataset�
 
 웹 화면: http://127.0.0.1:8765  (이 컴퓨터에서만 접속). 상태, 타이머, 다음 물체 자리, 두 카메라(학습 입력 128x128).
 물체 자리: --positions 1-8 을 주면 8곳을 시드로 섞은 순서를 블록 단위로 반복해 보여 주고,
-에피소드마다 자리 번호를 <dataset root>_positions.json 에 기록합니다(X로 다시 하면 같은 자리).
+수집 방식: --modes 5:3:2 를 주면 성공 시도/가짜 성공 유도/확실한 실패를 10개 단위로 섞어 안내합니다(D-32).
+에피소드마다 session_id·수집 방식·자리·결과를 <dataset root>_episodes.json 에 기록합니다(X로 다시 하면 같은 안내).
 
   ~/miniforge3/envs/lerobot/bin/python scripts/record_ui.py --config_path configs/practice/record_test.json \
-      --positions 1-8 --seed 0
+      --positions 1-8 --modes 5:3:2 --session s1 --seed 0
 게임패드: RB 누른 채 조종, RT 닫기, LT 열기 (D-41), Y 성공으로 끝, A 실패로 끝, X 다시 하기, B 다음 녹화 시작.
 """
 
@@ -23,6 +24,7 @@ reset_and_build_transition, step_env_and_process_transition)와 LeRobotDataset�
 import argparse
 import json
 import logging
+import multiprocessing
 import sys
 import threading
 import time
@@ -90,7 +92,8 @@ button:disabled{background:#444;color:#888}
 </style></head><body>
 <div id="bar" class="starting">준비 중...</div>
 <div id="info"><span id="ep"></span> &nbsp; <span id="timer"></span><br>
-<span id="posline"></span><br>
+<span id="posline"></span><br><span id="modeline" style="font-size:26px"></span><br>
+<span id="rule" style="color:#9cf"></span><br>
 <button id="go" onclick="fetch('/start',{method:'POST'})">녹화 시작 (Enter / 게임패드 B)</button>
 <div id="hist"></div></div>
 <div id="row"><div class="cam">정면<img id="f"></div><div class="cam">손목<img id="w"></div></div>
@@ -101,6 +104,8 @@ async function tick(){
   document.getElementById('ep').textContent=`에피소드 ${s.episode} / ${s.total}  (저장 ${s.saved})`;
   document.getElementById('timer').textContent= s.phase=='recording'?`${s.elapsed.toFixed(1)} / ${s.limit.toFixed(0)}초`:'';
   document.getElementById('posline').innerHTML= s.position?`물체 자리: <b class="pos">${s.position}번</b>`:'';
+  document.getElementById('modeline').innerHTML = s.mode?`이번 에피소드: <b>${s.mode}</b>`:'';
+  document.getElementById('rule').textContent = s.rule||'';
   document.getElementById('go').disabled = s.phase!='waiting';
   document.getElementById('hist').innerHTML = s.history.map(h=>`<span>${h}</span>`).join('');
   const t=Date.now(); document.getElementById('f').src='/img/front.jpg?'+t; document.getElementById('w').src='/img/wrist.jpg?'+t;
@@ -168,6 +173,27 @@ def position_order(spec: str | None, seed: int):
             yield int(p)
 
 
+MODES = {
+    "success_attempt": ("정상 성공 시도", "집어서 용기 가운데 위에서 놓기"),
+    "near_miss": ("가짜 성공 유도", "용기 위나 바로 옆까지 가져가서 용기 바깥에 떨어뜨리기"),
+    "clear_failure": ("확실한 실패", "예: 못 집기, 엉뚱한 곳에 놓기, 들었다 바로 떨어뜨리기"),
+}
+END_RULE = "끝내기: LT로 끝까지 열기 → 물체가 멈출 때까지 → 그리퍼 위로 약 5cm → 2초 가만히 → 성공 Y / 실패 A (꼬이면 X)"
+
+
+def mode_order(spec: str | None, seed: int):
+    """spec '5:3:2' -> blocks of 10 with 5 success_attempt, 3 near_miss, 2 clear_failure, shuffled (D-32)."""
+    if not spec:
+        while True:
+            yield None
+    counts = [int(v) for v in spec.split(":")]
+    block = [m for m, n in zip(MODES, counts) for _ in range(n)]
+    rng = np.random.default_rng(seed + 1)
+    while True:
+        for i in rng.permutation(len(block)):
+            yield block[i]
+
+
 # ----------------------------------------------------------------------------- main loop
 def run(cfg, extra) -> None:
     ui = UI()
@@ -206,10 +232,12 @@ def run(cfg, extra) -> None:
     dataset = LeRobotDataset.create(cfg.dataset.repo_id, fps, root=cfg.dataset.root, use_videos=True,
                                     image_writer_threads=4, image_writer_processes=0, features=features)
 
-    pos_log_path = Path(str(cfg.dataset.root).rstrip("/") + "_positions.json")
+    pos_log_path = Path(str(cfg.dataset.root).rstrip("/") + "_episodes.json")
     pos_log: list[dict] = []
     positions = position_order(extra.positions, extra.seed)
     pos = next(positions)
+    modes = mode_order(extra.modes, extra.seed)
+    mode = next(modes)
     history: list[str] = []
     episode_idx = 0
 
@@ -225,9 +253,12 @@ def run(cfg, extra) -> None:
             # ---------------- wait for the human start signal (no frames recorded, env not stepped)
             ui.start_event.clear()
             where = f"물체를 {pos}번 자리에 놓고 " if pos else "물체를 놓고 "
+            mtxt = MODES[mode] if mode else None
             ui.set(phase="waiting", episode=episode_idx + 1, position=pos, elapsed=0.0,
+                   mode=(f"{mtxt[0]}: {mtxt[1]}" if mtxt else None), rule=END_RULE,
                    message=f"대기: {where}손을 화면 밖으로 뺀 뒤 [녹화 시작] (Enter / 게임패드 B)")
-            print(f"\n[{episode_idx + 1}/{total}] 대기: {where}Enter / 게임패드 B / 웹 버튼으로 시작")
+            print(f"\n[{episode_idx + 1}/{total}] 대기: {where}" + (f"[{mtxt[0]}] " if mtxt else "")
+                  + "Enter / 게임패드 B / 웹 버튼으로 시작")
             b_prev = True  # require a fresh press
             last_preview = 0.0
             while not ui.start_event.is_set():
@@ -254,7 +285,8 @@ def run(cfg, extra) -> None:
             ui.set(phase="resetting", message="시작...")
             transition = gm.reset_and_build_transition(env, env_processor, action_processor)  # fresh first frame
             t0 = time.perf_counter()
-            ui.set(phase="recording", message=f"녹화 중 {episode_idx + 1}번: RB 조종, RT 닫기, LT 열기 | 끝: Y 성공, A 실패, X 다시")
+            ui.set(phase="recording", message=f"녹화 중 {episode_idx + 1}번" + (f" [{mtxt[0]}]" if mtxt else "")
+                   + ": RB 조종, RT 닫기, LT 열기")
             print(f"[{episode_idx + 1}/{total}] 녹화 중 (Y 성공 / A 실패 / X 다시)")
             while True:
                 step_start = time.perf_counter()
@@ -295,13 +327,14 @@ def run(cfg, extra) -> None:
                 ui.set(phase="saving", message="저장 중...")
                 dataset.save_episode()
                 how = "성공(Y)" if reward > 0 else ("시간 초과" if truncated and not terminated else "실패(A)")
-                pos_log.append({"episode_index": episode_idx, "position": pos, "result": how,
-                                "seconds": round(secs, 1)})
+                pos_log.append({"episode_index": episode_idx, "session_id": extra.session, "collection_mode": mode,
+                                "position": pos, "result": how, "seconds": round(secs, 1)})
                 pos_log_path.write_text(json.dumps({"dataset_root": str(cfg.dataset.root), "seed": extra.seed,
-                                                    "positions_spec": extra.positions, "episodes": pos_log},
-                                                   indent=2, ensure_ascii=False))
+                                                    "positions_spec": extra.positions, "modes_spec": extra.modes,
+                                                    "episodes": pos_log}, indent=2, ensure_ascii=False))
                 episode_idx += 1
                 pos = next(positions)
+                mode = next(modes)
             history.append(f"{len(history) + 1}: {how} {secs:.0f}s" + (f" @{pos_log[-1]['position']}번"
                                                                          if (not rerecord and pos_log[-1]['position']) else ""))
             print(f"  -> {how}, {secs:.1f}초 (저장 {episode_idx}/{total})")
@@ -325,6 +358,8 @@ def main() -> None:
     ap.add_argument("--port", type=int, default=8765)
     ap.add_argument("--positions", default=None, help="예: 1-8 (물체 자리 번호 범위, 시드로 섞어 순서대로 안내)")
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--modes", default=None, help="수집 방식 비율 success:near_miss:clear_failure, 예: 5:3:2 (D-32)")
+    ap.add_argument("--session", default=None, help="session_id (PROTOCOL 3절)")
     extra, rest = ap.parse_known_args()
     sys.argv = [sys.argv[0], *rest]
 
@@ -338,5 +373,9 @@ def main() -> None:
 
 
 if __name__ == "__main__":
+    # LeRobot encodes each camera's video in a ProcessPoolExecutor at save_episode. With the default "fork" start
+    # method the children copy this multi-threaded process (web server, cameras, pygame) and deadlocked on an
+    # inherited lock (2026-12-14: stuck at "저장 중" with 2 children in futex wait). "spawn" starts clean children.
+    multiprocessing.set_start_method("spawn", force=True)
     logging.basicConfig(level=logging.INFO)
     main()
