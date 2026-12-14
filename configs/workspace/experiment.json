@@ -1,0 +1,51 @@
+{
+  "created": "2026-12-14T16:30:00",
+  "provisional": false,
+  "urdf": "/home/jin/SO-ARM100/Simulation/SO101/so101_new_calib.urdf",
+  "target_frame_name": "gripper_frame_link",
+  "calibration_id": "hil_follower",
+  "end_effector_bounds": {
+    "min": [
+      0.195,
+      -0.135,
+      -0.055
+    ],
+    "max": [
+      0.33,
+      0.135,
+      0.105
+    ]
+  },
+  "fixed_reset_joint_positions": [
+    -7.12,
+    -52.04,
+    41.1,
+    68.44,
+    -1.45,
+    98.39
+  ],
+  "start_ee": [
+    0.2067,
+    0.0212,
+    0.1001
+  ],
+  "table_z": -0.065,
+  "container_center_ee": [
+    0.2889,
+    -0.1257,
+    -0.0645
+  ],
+  "container_far_corner_ee": [
+    0.3442,
+    -0.1847,
+    -0.0681
+  ],
+  "note": "실험 작업 범위 (2026-12-14). 리더로 잰 범위(leader_1214.json) 안에서, 시작 자세 기준 게임패드 IK가 튀지 않는 직육면체를 직접 골라 10x10x10 격자 1000점 모두 '튐' 없음 확인(스텝당 관절 20도, 오차 5mm 기준, 경계에서 잘린 경로 포함). 제약은 받침에서의 거리(약 36cm 넘으면 튐)와 받침 바로 앞 낮은 곳. x 0.335로 늘리면 먼 위쪽 모서리 2점 튐. 바닥은 테이블+1cm. 평가 위치 8곳(eval_positions_final.json) 중 7·8번은 x 0.34로 범위 끝보다 1cm 바깥.",
+  "ik_check": {
+    "script": "record_positions.check + grade",
+    "ok_deg": 12,
+    "flip_deg": 20,
+    "max_err_mm": 5,
+    "grid": 10
+  }
+}

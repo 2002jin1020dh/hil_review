@@ -1,0 +1,72 @@
+{
+  "created": "2026-12-14T16:21:04",
+  "bounds_file": "configs/workspace/leader_1214.json",
+  "grasp_lift_m": 0.02,
+  "start_joints_deg": [
+    -7.12,
+    -52.04,
+    41.1,
+    68.44,
+    -1.45,
+    98.39
+  ],
+  "start_ee": [
+    0.2067,
+    0.0212,
+    0.1001
+  ],
+  "positions": [
+    {
+      "n": 1,
+      "ee": [
+        0.2889,
+        -0.1257,
+        -0.0645
+      ],
+      "joints_deg": [
+        26.73,
+        57.93,
+        -29.93,
+        52.79,
+        -1.54,
+        98.39
+      ],
+      "grasp_target": [
+        0.2889,
+        -0.1257,
+        -0.0445
+      ],
+      "inside_bounds": true,
+      "ik_path_ok": true,
+      "max_joint_step_deg": 9.3,
+      "max_err_mm": 0.78,
+      "verdict": "OK"
+    },
+    {
+      "n": 2,
+      "ee": [
+        0.3442,
+        -0.1847,
+        -0.0681
+      ],
+      "joints_deg": [
+        31.21,
+        75.34,
+        -50.59,
+        29.85,
+        -1.63,
+        98.39
+      ],
+      "grasp_target": [
+        0.3442,
+        -0.1847,
+        -0.0481
+      ],
+      "inside_bounds": false,
+      "ik_path_ok": false,
+      "max_joint_step_deg": 46.4,
+      "max_err_mm": 31.44,
+      "verdict": "튐"
+    }
+  ]
+}
