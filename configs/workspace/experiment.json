@@ -31,7 +31,7 @@
   ],
   "table_z": -0.065,
   "container_center_ee": [
-    0.2889,
+    0.3059,
     -0.1257,
     -0.0645
   ],
@@ -47,5 +47,11 @@
     "flip_deg": 20,
     "max_err_mm": 5,
     "grid": 10
-  }
+  },
+  "container_center_ee_1652": [
+    0.2889,
+    -0.1257,
+    -0.0645
+  ],
+  "container_note": "2026-12-14 17:5x: 용기가 밀린 뒤 지금 위치를 새 기준으로 정함(사용자 결정). 가운데는 16:21 측정값에서 로봇 반대쪽으로 약 1.7cm(정면 카메라 추정, 14.5px/cm). 기준 장면 configs/scene/reference_front.jpg"
 }
