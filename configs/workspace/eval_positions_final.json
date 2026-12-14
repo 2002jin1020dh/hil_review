@@ -47,7 +47,11 @@
       ],
       "max_joint_step_deg": 9.26,
       "max_err_mm": 0.78,
-      "verdict": "OK"
+      "verdict": "OK",
+      "front_image_px": [
+        315,
+        148
+      ]
     },
     {
       "id": 2,
@@ -64,7 +68,11 @@
       ],
       "max_joint_step_deg": 9.3,
       "max_err_mm": 0.75,
-      "verdict": "OK"
+      "verdict": "OK",
+      "front_image_px": [
+        407,
+        162
+      ]
     },
     {
       "id": 3,
@@ -81,7 +89,11 @@
       ],
       "max_joint_step_deg": 9.3,
       "max_err_mm": 0.76,
-      "verdict": "OK"
+      "verdict": "OK",
+      "front_image_px": [
+        494,
+        168
+      ]
     },
     {
       "id": 4,
@@ -98,7 +110,11 @@
       ],
       "max_joint_step_deg": 9.14,
       "max_err_mm": 0.78,
-      "verdict": "OK"
+      "verdict": "OK",
+      "front_image_px": [
+        312,
+        219
+      ]
     },
     {
       "id": 5,
@@ -115,7 +131,11 @@
       ],
       "max_joint_step_deg": 9.14,
       "max_err_mm": 0.75,
-      "verdict": "OK"
+      "verdict": "OK",
+      "front_image_px": [
+        393,
+        230
+      ]
     },
     {
       "id": 6,
@@ -132,7 +152,11 @@
       ],
       "max_joint_step_deg": 9.14,
       "max_err_mm": 0.75,
-      "verdict": "OK"
+      "verdict": "OK",
+      "front_image_px": [
+        491,
+        234
+      ]
     },
     {
       "id": 7,
@@ -150,7 +174,11 @@
       "max_joint_step_deg": 9.3,
       "max_err_mm": 0.75,
       "verdict": "OK",
-      "remeasured": "2026-12-14T16:25 (받침 쪽으로 약 1.5cm 당김, eval_positions_78.json)"
+      "remeasured": "2026-12-14T16:25 (받침 쪽으로 약 1.5cm 당김, eval_positions_78.json)",
+      "front_image_px": [
+        391,
+        290
+      ]
     },
     {
       "id": 8,
@@ -168,8 +196,13 @@
       "max_joint_step_deg": 9.3,
       "max_err_mm": 0.75,
       "verdict": "OK",
-      "remeasured": "2026-12-14T16:25 (받침 쪽으로 약 1.5cm 당김, eval_positions_78.json)"
+      "remeasured": "2026-12-14T16:25 (받침 쪽으로 약 1.5cm 당김, eval_positions_78.json)",
+      "front_image_px": [
+        490,
+        292
+      ]
     }
   ],
-  "workspace": "configs/workspace/experiment.json"
+  "workspace": "configs/workspace/experiment.json",
+  "numbering": "2026-12-14 사용자와 확정: 정면 화면(위 = 받침 쪽) 가까운 줄 왼→오 1·2·3, 가운데 줄 4·5·6, 먼 줄 7·8. 그림: configs/scene/positions_numbered.jpg"
 }
