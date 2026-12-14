@@ -1,0 +1,25 @@
+# 본 실험 (2026-12-14). D-44: 시연 100개(4세션), 3조건 x 반복 2.
+experiment_name: so101_pickplace_main_1214
+
+data:
+  kind: files
+  files:
+    episodes: /home/jin/research/data/main_keyframes/episodes.jsonl
+    keyframes: /home/jin/research/data/main_keyframes/keyframes.jsonl
+    split_file: /home/jin/research/data/main_keyframes/splits.json
+    vlm_suggestions: /home/jin/research/data/main_keyframes/vlm_suggestions.jsonl
+    pool_reviews: /home/jin/research/data/main_keyframes/review_pool.jsonl
+    audit_reviews: /home/jin/research/data/main_keyframes/review_audit.jsonl
+
+splits: {group_by: episode_id, stratify_by: [collection_mode], seed: 20261214, audit_fraction: 0.25, val_fraction: 0.2}   # = how splits.json was frozen
+
+conditions:
+  - {name: A_full_review, policy: full, fraction: 1.0}
+  - {name: B_review25_random, policy: random, fraction: 0.25}
+  - {name: C_vlm_only, policy: none, fraction: 0.0}
+
+replicates: {n: 2, base_seed: 1000}
+threshold: {policy: fixed, value: 0.5}
+secondary_threshold: {policy: val_fbeta, beta: 0.5}
+termination: {debounce_k: 1, tolerance: 0}
+effort: {idle_cap_s: 120}
