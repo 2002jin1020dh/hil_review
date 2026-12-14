@@ -108,7 +108,8 @@ def lock_one(name: str, path: str, settle_s: float) -> dict:
         # white balance: grid over temperature, closest chromaticity to the auto image
         wt = ctrls[WB_TEMP]
         best_wb = None
-        for temp in range(max(wt.minimum, 2800), min(wt.maximum, 6500) + 1, 200):
+        # search the camera's whole range above 2800 K (the C270 reports up to 10000 K and its auto WB can sit above 6500 K)
+        for temp in range(max(wt.minimum, 2800), wt.maximum + 1, 200):
             temp -= temp % max(wt.step, 1)
             cam.set_by_name({WB_TEMP: temp})
             s = stats(grab(cap))

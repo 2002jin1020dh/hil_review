@@ -1,0 +1,51 @@
+{
+  "created": "2026-12-14T16:57:26",
+  "cameras": {
+    "front": {
+      "path": "/dev/cam_front",
+      "exposure_mode": "manual",
+      "values": {
+        "power_line_frequency": 2,
+        "exposure_dynamic_framerate": 0,
+        "auto_exposure": 1,
+        "white_balance_automatic": 0,
+        "white_balance_temperature": 6400,
+        "exposure_time_absolute": 333,
+        "gain": 59
+      },
+      "auto_target": {
+        "luma": 106.19150659942626,
+        "r_g": 0.9750446580673368,
+        "b_g": 0.9616823452377259
+      },
+      "locked": {
+        "luma": 103.04711766815186,
+        "r_g": 0.8839663741707499,
+        "b_g": 0.7838236374633887
+      },
+      "fps": 30.002380658898744
+    },
+    "wrist": {
+      "path": "/dev/cam_wrist",
+      "exposure_mode": "auto (수동으로 30fps에서 자동 밝기의 80%에 못 미침)",
+      "values": {
+        "power_line_frequency": 2,
+        "exposure_dynamic_framerate": 0,
+        "auto_exposure": 3,
+        "white_balance_automatic": 0,
+        "white_balance_temperature": 4400
+      },
+      "auto_target": {
+        "luma": 127.92720423126221,
+        "r_g": 0.9983127806966522,
+        "b_g": 0.9981491303767414
+      },
+      "locked": {
+        "luma": 135.76048274230956,
+        "r_g": 1.1024946211467272,
+        "b_g": 1.047212340953099
+      },
+      "fps": 29.999257818298034
+    }
+  }
+}
