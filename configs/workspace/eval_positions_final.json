@@ -138,35 +138,38 @@
       "id": 7,
       "recorded_as": 9,
       "ee": [
-        0.3417,
-        0.0653,
-        -0.062
+        0.3266,
+        0.0658,
+        -0.0681
       ],
       "grasp_target": [
-        0.3417,
-        0.0653,
-        -0.042
+        0.3266,
+        0.0658,
+        -0.0481
       ],
-      "max_joint_step_deg": 9.14,
+      "max_joint_step_deg": 9.3,
       "max_err_mm": 0.75,
-      "verdict": "OK"
+      "verdict": "OK",
+      "remeasured": "2026-12-14T16:25 (받침 쪽으로 약 1.5cm 당김, eval_positions_78.json)"
     },
     {
       "id": 8,
       "recorded_as": 10,
       "ee": [
-        0.3395,
-        0.1335,
-        -0.0504
+        0.3158,
+        0.1271,
+        -0.0711
       ],
       "grasp_target": [
-        0.3395,
-        0.1335,
-        -0.0304
+        0.3158,
+        0.1271,
+        -0.0511
       ],
-      "max_joint_step_deg": 17.08,
-      "max_err_mm": 1.05,
-      "verdict": "주의"
+      "max_joint_step_deg": 9.3,
+      "max_err_mm": 0.75,
+      "verdict": "OK",
+      "remeasured": "2026-12-14T16:25 (받침 쪽으로 약 1.5cm 당김, eval_positions_78.json)"
     }
-  ]
+  ],
+  "workspace": "configs/workspace/experiment.json"
 }
