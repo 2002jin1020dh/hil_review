@@ -40,7 +40,12 @@
     },
     "image_preprocessing": {
       "crop_params_dict": {
-        "observation.images.front": [0, 0, 350, 610]
+        "observation.images.front": [
+          0,
+          0,
+          350,
+          610
+        ]
       },
       "resize_size": [
         128,
@@ -72,5 +77,41 @@
       "success_threshold": 0.5,
       "success_reward": 1.0
     }
+  },
+  "features": {
+    "observation.images.front": {
+      "type": "VISUAL",
+      "shape": [
+        3,
+        128,
+        128
+      ]
+    },
+    "observation.images.wrist": {
+      "type": "VISUAL",
+      "shape": [
+        3,
+        128,
+        128
+      ]
+    },
+    "observation.state": {
+      "type": "STATE",
+      "shape": [
+        18
+      ]
+    },
+    "action": {
+      "type": "ACTION",
+      "shape": [
+        3
+      ]
+    }
+  },
+  "features_map": {
+    "observation.images.front": "observation.images.front",
+    "observation.images.wrist": "observation.images.wrist",
+    "observation.state": "observation.state",
+    "action": "action"
   }
 }

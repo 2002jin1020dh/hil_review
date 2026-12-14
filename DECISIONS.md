@@ -349,3 +349,4 @@ LeRobot `8c920c42` 코드를 다시 읽고, 노트북에서 실제 `ReplayBuffer
 - **val 확인 (runtime 입력):** clear_failure 0프레임 성공(최대 0.037), **near_miss 46프레임을 성공으로 판정(가짜 성공)**, 성공 시도 2개는 사람 첫 성공보다 0.7초·5.4초 일찍 성공 판정. 학습 에피소드 16개라 예상된 약점이며, P3의 목적(학습 파이프라인·메모리·시간·개입 확인)에는 충분. 본 실험 분류기는 시연 약 60개로 학습.
 - 시연 재라벨(D-29/D-35): train의 성공 시도 8개, 모두 분류기 성공 판정, 1233프레임. 판정 위치는 사람 Y 버튼보다 약 3.5초 앞(놓고 2초 유지+들어올리기 구간).
 - **온라인 리셋 대기 5초 → 15초** (`env_base.json` `reset_time_s`): actor는 LeRobot 코드라 사람 시작 신호를 쓸 수 없음. 에피소드가 끝나면 팔이 시작 자세로 간 뒤 15초 안에 사람이 물체를 다음 자리에 놓음. P3에서 적당한지 확인. (`record_ui`는 이 값을 0으로 바꿔 씀, D-42)
+- **수정 (P3 첫 실행):** learner가 "You must provide 'action' in the output features"로 멈춤. LeRobot `make_policy`는 데이터셋 없이 새 정책을 만들 때 출력 특징을 **env 설정의 `features`**에서 가져오는데(`env_to_policy_features`), `env_base.json`에 `features`/`features_map`이 없었음(LeRobot 공식 HIL-SERL 예제에는 있음). → 정면·손목 3×128×128, 상태 18, 행동 3을 추가. learner 단독 시작 시험 통과(정책 생성, 시연 버퍼 적재, 학습 스레드 시작).
