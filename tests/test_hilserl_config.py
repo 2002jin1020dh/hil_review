@@ -85,10 +85,12 @@ def test_condition_named_run_id_and_leaks_rejected(bases, artifacts, tmp_path):
 def test_missing_fields(bases, tmp_path):
     env, train = bases
     rec = make_record_config(env, "hil/demos", "/tmp/x", 20)
+    # crop is set in the base (2026-12-14); bounds and reset pose come from --workspace
     assert set(missing_fields(rec, online=False)) == {
-        "env.processor.image_preprocessing.crop_params_dict",
         "env.processor.inverse_kinematics.end_effector_bounds",
         "env.processor.reset.fixed_reset_joint_positions"}
+    assert get_path(rec, "env.processor.image_preprocessing.crop_params_dict") == {
+        "observation.images.front": [0, 0, 350, 610]}
     t = make_train_config(env, train, run_id="run-1", seed=1, runs_root=tmp_path, classifier_dir=None,
                           demos_root=None, link=False)
     assert "env.processor.reward_classifier.pretrained_path" in missing_fields(t, online=True)
@@ -122,7 +124,7 @@ def test_workspace_and_teleop(bases):
     assert get_path(e2, "processor.reset.fixed_reset_joint_positions") is None
     tele = make_record_config(e2, "hil/x", "/tmp/x", 1, mode=None)
     assert tele["mode"] is None and set(missing_fields(tele, online=False)) == {
-        "env.processor.image_preprocessing.crop_params_dict", "env.processor.reset.fixed_reset_joint_positions"}
+        "env.processor.reset.fixed_reset_joint_positions"}
     with pytest.raises(ValueError, match="frame"):
         apply_workspace(json.loads(json.dumps(env)), {**ws, "target_frame_name": "gripper"})
     with pytest.raises(ValueError, match="invalid"):
