@@ -1,0 +1,280 @@
+{
+  "created": "2026-12-14T15:53:40",
+  "bounds_file": "configs/workspace/leader_1214.json",
+  "grasp_lift_m": 0.02,
+  "start_joints_deg": [
+    -7.12,
+    -52.04,
+    41.1,
+    68.44,
+    -1.45,
+    98.39
+  ],
+  "start_ee": [
+    0.2067,
+    0.0212,
+    0.1001
+  ],
+  "positions": [
+    {
+      "n": 1,
+      "ee": [
+        0.1767,
+        0.1268,
+        -0.068
+      ],
+      "joints_deg": [
+        -42.55,
+        52.31,
+        -12.62,
+        68.18,
+        -1.45,
+        98.39
+      ],
+      "grasp_target": [
+        0.1767,
+        0.1268,
+        -0.048
+      ],
+      "inside_bounds": true,
+      "ik_path_ok": true,
+      "max_joint_step_deg": 9.3,
+      "max_err_mm": 1.04,
+      "verdict": "OK"
+    },
+    {
+      "n": 2,
+      "ee": [
+        0.2688,
+        -0.0182,
+        -0.0694
+      ],
+      "joints_deg": [
+        4.57,
+        59.43,
+        -29.58,
+        68.35,
+        -1.45,
+        98.39
+      ],
+      "grasp_target": [
+        0.2688,
+        -0.0182,
+        -0.0494
+      ],
+      "inside_bounds": true,
+      "ik_path_ok": true,
+      "max_joint_step_deg": 9.32,
+      "max_err_mm": 0.78,
+      "verdict": "OK"
+    },
+    {
+      "n": 3,
+      "ee": [
+        0.2608,
+        0.0598,
+        -0.0639
+      ],
+      "joints_deg": [
+        -15.03,
+        56.7,
+        -27.03,
+        68.26,
+        -1.45,
+        98.39
+      ],
+      "grasp_target": [
+        0.2608,
+        0.0598,
+        -0.0439
+      ],
+      "inside_bounds": true,
+      "ik_path_ok": true,
+      "max_joint_step_deg": 9.29,
+      "max_err_mm": 0.75,
+      "verdict": "OK"
+    },
+    {
+      "n": 4,
+      "ee": [
+        0.2468,
+        0.1338,
+        -0.0672
+      ],
+      "joints_deg": [
+        -32.7,
+        61.71,
+        -35.82,
+        68.18,
+        -1.54,
+        98.39
+      ],
+      "grasp_target": [
+        0.2468,
+        0.1338,
+        -0.0472
+      ],
+      "inside_bounds": true,
+      "ik_path_ok": true,
+      "max_joint_step_deg": 9.3,
+      "max_err_mm": 0.75,
+      "verdict": "OK"
+    },
+    {
+      "n": 5,
+      "ee": [
+        0.328,
+        0.0011,
+        -0.0625
+      ],
+      "joints_deg": [
+        -0.18,
+        71.38,
+        -56.57,
+        68.26,
+        -1.45,
+        98.39
+      ],
+      "grasp_target": [
+        0.328,
+        0.0011,
+        -0.0425
+      ],
+      "inside_bounds": true,
+      "ik_path_ok": true,
+      "max_joint_step_deg": 9.34,
+      "max_err_mm": 0.77,
+      "verdict": "OK"
+    },
+    {
+      "n": 6,
+      "ee": [
+        0.3167,
+        0.0808,
+        -0.0625
+      ],
+      "joints_deg": [
+        -16.18,
+        71.38,
+        -56.57,
+        68.18,
+        -1.54,
+        98.39
+      ],
+      "grasp_target": [
+        0.3167,
+        0.0808,
+        -0.0425
+      ],
+      "inside_bounds": true,
+      "ik_path_ok": true,
+      "max_joint_step_deg": 9.14,
+      "max_err_mm": 0.75,
+      "verdict": "OK"
+    },
+    {
+      "n": 7,
+      "ee": [
+        0.3103,
+        0.1486,
+        -0.0669
+      ],
+      "joints_deg": [
+        -28.66,
+        82.11,
+        -73.71,
+        68.09,
+        -1.63,
+        98.39
+      ],
+      "grasp_target": [
+        0.3103,
+        0.1486,
+        -0.0469
+      ],
+      "inside_bounds": true,
+      "ik_path_ok": true,
+      "max_joint_step_deg": 9.3,
+      "max_err_mm": 0.75,
+      "verdict": "OK"
+    },
+    {
+      "n": 8,
+      "ee": [
+        0.3807,
+        0.0128,
+        -0.0696
+      ],
+      "joints_deg": [
+        -2.11,
+        92.31,
+        -86.55,
+        57.1,
+        -1.63,
+        98.39
+      ],
+      "grasp_target": [
+        0.3807,
+        0.0128,
+        -0.0496
+      ],
+      "inside_bounds": true,
+      "ik_path_ok": false,
+      "max_joint_step_deg": 12.93,
+      "max_err_mm": 0.09,
+      "verdict": "IK 튐"
+    },
+    {
+      "n": 9,
+      "ee": [
+        0.3869,
+        0.0823,
+        -0.061
+      ],
+      "joints_deg": [
+        -13.27,
+        96.35,
+        -93.49,
+        52.7,
+        -1.63,
+        98.39
+      ],
+      "grasp_target": [
+        0.3869,
+        0.0823,
+        -0.041
+      ],
+      "inside_bounds": true,
+      "ik_path_ok": false,
+      "max_joint_step_deg": 12.93,
+      "max_err_mm": 0.09,
+      "verdict": "IK 튐"
+    },
+    {
+      "n": 10,
+      "ee": [
+        0.3771,
+        0.1647,
+        -0.0599
+      ],
+      "joints_deg": [
+        -25.93,
+        99.78,
+        -93.41,
+        39.6,
+        -1.54,
+        98.39
+      ],
+      "grasp_target": [
+        0.3771,
+        0.1647,
+        -0.0399
+      ],
+      "inside_bounds": false,
+      "ik_path_ok": false,
+      "max_joint_step_deg": 12.93,
+      "max_err_mm": 0.09,
+      "verdict": "IK 튐"
+    }
+  ]
+}
