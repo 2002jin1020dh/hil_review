@@ -209,6 +209,17 @@ class OpenAICompatConfig:
     # Qwen3.5 thinks by default (<think>...</think> before the answer), which breaks first-token yes/no logprobs.
     # True -> send chat_template_kwargs={"enable_thinking": False} (vLLM/SGLang) and tag prompt_version "+nothink".
     disable_thinking: bool = False
+    # D-43 (P2, 2026-12-14): Qwen3.5-4B answers "no" to most success frames (missed 89%) although its logprob score
+    # ranks them almost perfectly (AUC 0.989). With a threshold the label is score >= threshold (raw answer kept in
+    # raw_response); prompt_version gets "+thr<value>". None = use the raw yes/no answer.
+    success_threshold: float | None = None
+
+
+def label_from_score(raw: Label, p_success: float | None, threshold: float | None) -> Label:
+    """D-43: success iff p_success >= threshold; the raw answer is used when there is no threshold or no score."""
+    if threshold is None or p_success is None:
+        return raw
+    return Label.SUCCESS if p_success >= threshold else Label.FAILURE
 
 
 def _data_url(path: str | Path) -> str:
@@ -255,7 +266,8 @@ class OpenAICompatVLMLabeler:
         self.success_definition = success_definition
         self.data_kind = DataKind(data_kind)
         self.model_id = cfg.model
-        self.prompt_version = PROMPT_VERSION + ("+nothink" if cfg.disable_thinking else "")
+        self.prompt_version = (PROMPT_VERSION + ("+nothink" if cfg.disable_thinking else "")
+                               + (f"+thr{cfg.success_threshold:g}" if cfg.success_threshold is not None else ""))
 
     def _headers(self) -> dict[str, str]:
         h = {"Content-Type": "application/json"}
@@ -313,6 +325,7 @@ class OpenAICompatVLMLabeler:
                                  "parse_error", self.data_kind, latency, "measured", (raw or "")[:500])
         lp = (choice.get("logprobs") or {}).get("content") if isinstance(choice.get("logprobs"), dict) else None
         p = p_success_from_logprobs(lp)
+        label = label_from_score(label, p, self.cfg.success_threshold)
         return VLMSuggestion(kf.sample_id, kf.episode_id, label, p, "logprob" if p is not None else "none",
                              self.model_id, self.prompt_version, "ok", self.data_kind, latency, "measured",
                              (raw or "")[:500])

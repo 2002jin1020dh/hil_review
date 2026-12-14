@@ -209,3 +209,16 @@ def test_disable_thinking_request_and_version_tag(tmp_path):
     nt = OpenAICompatVLMLabeler(OpenAICompatConfig(disable_thinking=True), task="t")
     assert nt.build_request(kf)["chat_template_kwargs"] == {"enable_thinking": False}
     assert nt.prompt_version == PROMPT_VERSION + "+nothink"
+
+
+def test_success_threshold_label_and_version_tag(tmp_path):
+    from hilreview.labeling.vlm import PROMPT_VERSION, OpenAICompatConfig, OpenAICompatVLMLabeler, label_from_score
+
+    assert label_from_score(Label.FAILURE, 0.12, 0.1) is Label.SUCCESS  # raw "no" but score above threshold
+    assert label_from_score(Label.SUCCESS, 0.05, 0.1) is Label.FAILURE
+    assert label_from_score(Label.FAILURE, 0.1, 0.1) is Label.SUCCESS  # inclusive
+    assert label_from_score(Label.FAILURE, None, 0.1) is Label.FAILURE  # no score -> raw answer
+    assert label_from_score(Label.AMBIGUOUS, 0.9, None) is Label.AMBIGUOUS  # no threshold -> raw answer
+    lab = OpenAICompatVLMLabeler(OpenAICompatConfig(disable_thinking=True, success_threshold=0.1), task="t")
+    assert lab.prompt_version == PROMPT_VERSION + "+nothink+thr0.1"
+

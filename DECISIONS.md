@@ -330,3 +330,10 @@ LeRobot `8c920c42` 코드를 다시 읽고, 노트북에서 실제 `ReplayBuffer
 - 녹화 시험에서 고정 리셋 대기(5초)가 짧아 다음 에피소드가 **물체가 아직 용기 안인 채로** 시작하거나 **첫 프레임에 손**이 찍혔습니다. 사람도 녹화가 언제 시작되는지 알기 어려웠습니다.
 - → LeRobot은 고치지 않고, `lerobot.rl.gym_manipulator`의 함수(`make_robot_env`, `make_processors`, `reset_and_build_transition`, `step_env_and_process_transition`)와 `LeRobotDataset`을 그대로 불러 **`control_loop`와 같은 특징·프레임**을 저장하는 녹화 스크립트를 씁니다. 다른 점: (1) 에피소드 사이에 팔이 시작 자세로 돌아간 뒤 **사람의 시작 신호(Enter / 게임패드 B / 웹 버튼)까지 대기**(env를 진행시키지 않으므로 대기 중 프레임 없음), 시작 직전 리셋을 한 번 더 불러 첫 프레임을 최신 장면으로, (2) 음성 안내를 이 프로세스 안에서만 끔, (3) `http://127.0.0.1:8765` 상태 화면(단계, 타이머, 다음 물체 자리, 학습 입력 128×128 화면), (4) `--positions 1-8`이면 자리 순서를 시드로 섞어 안내하고 에피소드별 자리를 `<root>_positions.json`에 기록.
 - 리셋 대기 시간(`reset_time_s`)은 이 스크립트에서 0으로 바꿔 씁니다(사람 신호가 대신함). 온라인 학습(actor)에는 해당하지 않습니다(P3에서 따로 정함).
+
+## D-43 VLM은 Qwen3.5-4B AWQ, 라벨은 성공 점수 0.1 이상이면 성공 (2026-12-14, P2 근거, 본 데이터 보기 전)
+- P2 예비 시연 20개(키프레임 762장)를 사람이 블라인드로 라벨링해 정답으로 두고 두 후보를 비교했습니다(`results/real/P2_vlm_pilot.md`).
+- 두 모델 모두 yes/no 답으로는 성공 장면 대부분을 "no"라고 함(놓침 89%, 94%). 그러나 4B의 성공 점수(logprob)는 성공·실패를 거의 완벽하게 가름(AUC 0.989, 2B는 0.826).
+- → 모델 **cyankiwi/Qwen3.5-4B-AWQ-4bit**, 라벨 규칙 **p_success ≥ 0.1이면 성공**(성공 72/93, 가짜 성공 12/669). 원래 yes/no 답은 `raw_response`에 그대로 남깁니다. 0.1을 고른 이유: 더 낮추면 "아직 잡고 있는 놓기 직전 장면"이 성공으로 들어가는데, 이것이 로봇이 잘못 배우는 가짜 성공의 형태입니다. near_miss 장면의 가짜 성공은 기준 0.05까지도 0.
+- yes/no 그대로(D-09의 원래 방식)를 쓰면 조건 C 라벨에 성공이 거의 없어 분류기가 성공을 배우지 못하므로 바꿉니다. 점수 기준은 P2(예비 데이터, 질문문 조정 허용 단계)에서 정했고 본 데이터에서는 바꾸지 않습니다.
+- 코드: `OpenAICompatConfig.success_threshold`, `label_from_score`, CLI `--success-threshold` (질문문 버전에 `+thr0.1` 기록), 테스트 `test_success_threshold_label_and_version_tag`.

@@ -95,7 +95,7 @@ def cmd_vlm_label(a) -> int:
         return 2
     cfg = OpenAICompatConfig(base_url=a.base_url, model=a.model, api_key_env=a.api_key_env, timeout_s=a.timeout,
                              camera_order=tuple(a.cameras.split(",")) if a.cameras else (),
-                             disable_thinking=a.no_thinking)
+                             disable_thinking=a.no_thinking, success_threshold=a.success_threshold)
     lab = OpenAICompatVLMLabeler(cfg, task=a.task, data_kind=kinds.pop(), allow_remote_host=a.allow_remote_host)
     todo = [kf for e in eps if e.eligible for kf in kfs.get(e.episode_id, []) if kf.auto_valid
             and kf.sample_id not in done]
@@ -444,6 +444,8 @@ def build_parser() -> argparse.ArgumentParser:
     v.add_argument("--limit", type=int, default=None, help="label at most N new keyframes (pilot runs)")
     v.add_argument("--no-thinking", action="store_true",
                    help="Qwen3.5 등 생각 모드 모델: enable_thinking=False로 요청 (질문문 버전에 +nothink 기록)")
+    v.add_argument("--success-threshold", type=float, default=None,
+                   help="D-43: 성공 점수(p_success)가 이 값 이상이면 성공 (본 실험 0.1). 없으면 yes/no 답 그대로")
     v.add_argument("--retry-errors", action="store_true", help="re-label samples whose latest record failed")
     v.add_argument("--allow-remote-host", action="store_true",
                    help="allow a non-local/non-LAN server (sends private robot images off your machines)")
