@@ -13,8 +13,8 @@
       "y": 3,
       "lb": 4,
       "rb": 5,
-      "lt": 6,
-      "rt": 7
+      "lt": 7,
+      "rt": 6
     },
     "axis_inversion": {
       "left_x": true,
@@ -37,8 +37,8 @@
       "y": 3,
       "lb": 4,
       "rb": 5,
-      "lt": 6,
-      "rt": 7
+      "lt": 7,
+      "rt": 6
     },
     "axis_inversion": {
       "left_x": true,
@@ -46,5 +46,6 @@
       "right_x": false,
       "right_y": true
     }
-  }
+  },
+  "_note": "lt/rt 값을 서로 바꿈(2026-12-14, D-41): 실제 SO-101(hil_follower 캘리브레이션)에서는 RT=닫기, LT=열기라 시뮬레이션도 같게"
 }
