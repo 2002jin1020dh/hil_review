@@ -112,7 +112,10 @@ def main() -> int:
     def status():
         with lock:
             n = len(eps)
-            step = max((e["step"] for e in eps), default=0)
+            per_log: dict[str, int] = {}
+            for e in eps:  # actor를 다시 켜면 스텝이 0부터 다시 셈 → actor 폴더별 최대값을 더함 (D-51)
+                per_log[e["log"]] = max(per_log.get(e["log"], 0), e["step"])
+            step = sum(per_log.values())
             fake = sum(1 for e in eps if e["reward"] > 0 and not e["human"])
             clf = sum(1 for e in eps if e["reward"] > 0)
             phase = "시작 후 3초 안에 물체 쪽으로 올바르게 못 가면 RB로 끝까지(집기→넣기→놓기→들기) 해 주기. 위험하면 즉시 (D-49)"
