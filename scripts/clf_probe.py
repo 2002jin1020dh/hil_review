@@ -6,12 +6,15 @@
 설정(카메라·자르기·분류기 경로)은 configs/main/online/<run>.json에서 읽음. 분류기 경로는 화면에 출력하지 않음(블라인드).
 
   ~/miniforge3/envs/lerobot/bin/python scripts/clf_probe.py --run run-21c2a0e2
-창: 왼쪽 정면(분류기 입력 128×128 확대) · 오른쪽 손목, 위에 성공 확률 p (0.5 넘으면 빨간색 = 실행 중이면 성공 종료).
-키: s = 지금 장면 저장, q = 끝. p가 0.5를 넘는 순간도 자동 저장(1초에 1장까지).
+웹 화면 http://127.0.0.1:8767 : 왼쪽 정면(분류기 입력 128×128 확대) · 오른쪽 손목, 위에 성공 확률 p
+(0.5 넘으면 빨간색 = 실행 중이면 성공 종료). [저장] 버튼 또는 s 키 = 지금 장면 저장, 터미널 Ctrl+C = 끝.
+p가 0.5를 넘는 순간도 자동 저장(1초에 1장까지).
 저장: ~/research/report_media/clf_probe/<run>_<시각>/ (사진 + log.csv)
 """
 
 import argparse
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import sys
 import time
@@ -63,7 +66,43 @@ def main() -> None:
     log = open(out / "log.csv", "w")
     log.write("t,p\n")
     last_auto, n_saved, p_max = 0.0, 0, 0.0
-    print(f"저장 폴더: {out}\n창에서 s = 저장, q = 끝")
+    shared = {"jpg": b"", "p": 0.0, "max": 0.0, "save": False, "n": 0}
+    page = ("<html><body style='font-family:sans-serif;background:#222;color:#eee'>"
+            "<div id=s style='font-size:28px;margin:8px'></div><img id=i style='width:96vw;max-width:1100px'><br>"
+            "<button style='font-size:24px' onclick=\"fetch('/save',{method:'POST'})\">저장 (s)</button>"
+            "<script>document.addEventListener('keydown',e=>{if(e.key==='s')fetch('/save',{method:'POST'})});"
+            "setInterval(async()=>{document.getElementById('i').src='/frame.jpg?'+Date.now();"
+            "const j=await (await fetch('/state')).json();const el=document.getElementById('s');"
+            "el.textContent=`p = ${j.p.toFixed(3)}  ${j.p>j.thr?'성공 판정(>'+j.thr+')':'아님'}   최대 ${j.max.toFixed(3)}   저장 ${j.n}장`;"
+            "el.style.color=j.p>j.thr?'#ff5050':'#50d070'},150)</script></body></html>").encode()
+
+    class H(BaseHTTPRequestHandler):
+        def log_message(self, *args):
+            pass
+
+        def _send(self, body, ctype):
+            self.send_response(200)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(body)
+
+        def do_GET(self):
+            if self.path.startswith("/frame.jpg"):
+                self._send(shared["jpg"], "image/jpeg")
+            elif self.path.startswith("/state"):
+                self._send(json.dumps({"p": shared["p"], "max": shared["max"], "n": shared["n"], "thr": thr}).encode(),
+                           "application/json")
+            else:
+                self._send(page, "text/html; charset=utf-8")
+
+        def do_POST(self):
+            shared["save"] = True
+            self._send(b"ok", "text/plain")
+
+    srv = ThreadingHTTPServer(("127.0.0.1", 8767), H)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    print(f"저장 폴더: {out}\n웹 화면: http://127.0.0.1:8767  ([저장] 또는 s, 끝은 터미널 Ctrl+C)")
     try:
         while True:
             imgs = {}
@@ -90,25 +129,29 @@ def main() -> None:
             cv2.rectangle(view, (0, 0), (view.shape[1], 44), (255, 255, 255), -1)
             cv2.putText(view, f"p={p:.3f}  {'SUCCESS(>' if hit else 'no (<='}{thr})  max={p_max:.3f}",
                         (8, 32), cv2.FONT_HERSHEY_SIMPLEX, 0.9, color, 2)
-            cv2.imshow(f"clf_probe {a.run}", view)
-            key = cv2.waitKey(30) & 0xFF
-            if key == ord("q"):
-                break
-            if key == ord("s") or (hit and now - last_auto > 1.0):
+            shared["jpg"] = cv2.imencode(".jpg", view)[1].tobytes()
+            shared["p"], shared["max"] = p, p_max
+            manual = shared["save"]
+            shared["save"] = False
+            if manual or (hit and now - last_auto > 1.0):
                 n_saved += 1
-                tag = "manual" if key == ord("s") else "auto"
+                shared["n"] = n_saved
+                tag = "manual" if manual else "auto"
                 cv2.imwrite(str(out / f"{n_saved:03d}_{tag}_p{p:.3f}.png"), view)
                 if tag == "auto":
                     last_auto = now
                 print(f"  저장 {n_saved}: p={p:.3f} ({tag})")
+            time.sleep(0.03)
+    except KeyboardInterrupt:
+        pass
     finally:
+        srv.shutdown()
         log.close()
         for cam in cams.values():
             try:
                 cam.disconnect()
             except Exception:
                 pass
-        cv2.destroyAllWindows()
         print(f"끝. 최대 p={p_max:.3f}, 저장 {n_saved}장 → {out}")
 
 
