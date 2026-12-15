@@ -115,9 +115,7 @@ def main() -> int:
             step = max((e["step"] for e in eps), default=0)
             fake = sum(1 for e in eps if e["reward"] > 0 and not e["human"])
             clf = sum(1 for e in eps if e["reward"] > 0)
-            phase = ("초반: 헤매면 RB로 집고-넣고-놓기까지 끝까지 해 주기" if n < 20 else
-                     "중반: 막히는 부분만 도와주기" if n < 60 else
-                     "후반: 위험·3초 헤맴·3번 연속 못 집음일 때만 짧게 개입")
+            phase = "시작 후 3초 안에 물체 쪽으로 올바르게 못 가면 RB로 끝까지(집기→넣기→놓기→들기) 해 주기. 위험하면 즉시 (D-49)"
             return {"bar": f"{a.run} | 스텝 약 {step:,} / {a.online_steps:,} ({step / a.online_steps:.0%}) | 에피소드 {n} | "
                            f"기록 화면 켠 뒤 {(time.time() - t_start) / 60:.0f}분",
                     "next_pos": pos_list[n], "after": " → ".join(str(p) for p in pos_list[n + 1:n + 4]),
