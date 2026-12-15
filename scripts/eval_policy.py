@@ -10,6 +10,8 @@ select_action → postprocessor)을 쓰되, learner와 연결하지 않고 학�
   (--checkpoint 로 다른 체크포인트 지정 가능. 기본: 이 실행의 가장 최근 learner 출력의 last)
 웹 화면 http://127.0.0.1:8765 : 다음 자리 → 시작(Enter / 게임패드 B / 버튼) → 정책 실행 → 사람 판정(S 성공 / F 실패).
 결과: runs/<run>/eval_<시각>.json (이어서 하기: 같은 명령을 다시 실행하면 끝낸 에피소드는 건너뜀)
+장면 저장(D-52): 에피소드마다 runs/<run>/eval_media/epNN_posP.{mp4,npz,png} — 분류기 입력(128×128 정면·손목) 그대로와
+스텝마다 분류기 성공 확률 p(같은 분류기를 따로 불러 같은 입력으로 계산, 평가 동작에는 영향 없음). JSON에 p_max·p_last·first_p_over 추가.
 """
 
 import argparse
@@ -95,6 +97,63 @@ def load_policy(cfg, ckpt: Path):
     return policy.to(cfg.policy.device).eval()
 
 
+class EpisodeMedia:
+    """D-52: 평가 에피소드의 분류기 입력 장면과 스텝별 성공 확률 기록 (정책·환경 동작은 바꾸지 않음)."""
+
+    def __init__(self, cfg, run_id: str):
+        from lerobot.rewards.classifier.modeling_classifier import Classifier
+
+        rc = cfg.env.processor.reward_classifier
+        self.clf = Classifier.from_pretrained(rc.pretrained_path)
+        self.clf.to("cpu").eval()
+        self.keys = [k for k in self.clf.config.input_features if k.startswith("observation.image")]
+        self.thr = float(rc.success_threshold)
+        self.dir = RUNS / run_id / "eval_media"
+        self.dir.mkdir(exist_ok=True)
+        self.reset()
+
+    def reset(self) -> None:
+        self.frames: dict[str, list[np.ndarray]] = {k: [] for k in self.keys}
+        self.ps: list[float] = []
+
+    def add(self, obs: dict) -> None:
+        try:
+            ims = [obs[k].detach().to("cpu", torch.float32).reshape(1, *obs[k].shape[-3:]) for k in self.keys]
+            with torch.inference_mode():
+                p = float(self.clf.predict(ims).probabilities.reshape(-1)[0])
+            for k, im in zip(self.keys, ims):
+                self.frames[k].append((im[0].permute(1, 2, 0).clamp(0, 1).numpy() * 255).astype(np.uint8))
+            self.ps.append(round(p, 4))
+        except Exception as exc:  # 기록 실패가 평가를 멈추지 않게
+            logging.warning("eval media: %s", exc)
+
+    def save(self, i: int, pos: int) -> dict:
+        import cv2
+
+        if not self.ps:
+            return {}
+        stem = self.dir / f"ep{i + 1:02d}_pos{pos}"
+        np.savez_compressed(f"{stem}.npz", p=np.array(self.ps, np.float32),
+                            **{k.split(".")[-1]: np.stack(v) for k, v in self.frames.items()})
+        tiles = []
+        for t in range(len(self.ps)):
+            row = np.hstack([cv2.resize(self.frames[k][t], (256, 256), interpolation=cv2.INTER_NEAREST) for k in self.keys])
+            row = cv2.cvtColor(row, cv2.COLOR_RGB2BGR)
+            hit = self.ps[t] > self.thr
+            cv2.rectangle(row, (0, 0), (row.shape[1], 28), (255, 255, 255), -1)
+            cv2.putText(row, f"t={t + 1} p={self.ps[t]:.3f}", (6, 21), cv2.FONT_HERSHEY_SIMPLEX, 0.6,
+                        (0, 0, 255) if hit else (0, 140, 0), 2)
+            tiles.append(row)
+        h, w = tiles[0].shape[:2]
+        vw = cv2.VideoWriter(f"{stem}.mp4", cv2.VideoWriter_fourcc(*"mp4v"), 10, (w, h))
+        for f in tiles:
+            vw.write(f)
+        vw.release()
+        cv2.imwrite(f"{stem}_last.png", tiles[-1])
+        over = next((t + 1 for t, p in enumerate(self.ps) if p > self.thr), None)
+        return {"p_max": max(self.ps), "p_last": self.ps[-1], "first_p_over": over, "media": stem.name}
+
+
 def run(cfg, a) -> None:
     run_id = a.run
     ckpt = Path(a.checkpoint) if a.checkpoint else latest_checkpoint(run_id)
@@ -137,6 +196,7 @@ def run(cfg, a) -> None:
     if hasattr(env, "reset_time_s"):
         env.reset_time_s = 0.0
     policy = load_policy(cfg, ckpt)
+    media = EpisodeMedia(cfg, run_id)
     pre, post = make_pre_post_processors(policy_cfg=cfg.policy, dataset_stats=cfg.policy.dataset_stats)
     dt = 1.0 / cfg.env.fps
     limit = float(cfg.env.processor.reset.control_time_s)
@@ -182,6 +242,7 @@ def run(cfg, a) -> None:
             transition = gm.reset_and_build_transition(env, env_processor, action_processor)
             ui.set(phase="recording", message=f"정책 실행 중 ({i + 1}번째, {pos}번 자리). 개입하지 마세요")
             t0, steps, intervened = time.perf_counter(), 0, False
+            media.reset()
             with torch.no_grad():
                 while True:
                     st = time.perf_counter()
@@ -199,6 +260,7 @@ def run(cfg, a) -> None:
                     steps += 1
                     intervened |= bool(transition[TransitionKey.INFO].get(TeleopEvents.IS_INTERVENTION, False))
                     record_ui_show(ui, transition)
+                    media.add(transition[TransitionKey.OBSERVATION])
                     ui.set(elapsed=time.perf_counter() - t0)
                     if transition.get(TransitionKey.DONE, False) or transition.get(TransitionKey.TRUNCATED, False):
                         break
@@ -221,7 +283,8 @@ def run(cfg, a) -> None:
                 time.sleep(0.05)
             ok = judge["v"] in ("s", "y")
             done.append({"i": i, "position": pos, "steps": steps, "seconds": round(time.perf_counter() - t0, 1),
-                         "end": end, "classifier_reward": reward, "intervened": intervened, "human_success": ok})
+                         "end": end, "classifier_reward": reward, "intervened": intervened, "human_success": ok,
+                         **media.save(i, pos)})
             save()
             history.append(f"{i + 1}: {'성공' if ok else '실패'} @{pos}번" + (" (개입)" if intervened else ""))
             i += 1
