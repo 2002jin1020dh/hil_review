@@ -365,3 +365,9 @@ LeRobot `8c920c42` 코드를 다시 읽고, 노트북에서 실제 `ReplayBuffer
 - **체크포인트 `save_freq` 5,000 → 1,000** 최적화 스텝: P3에서 learner가 6분에 약 500스텝이라 5,000이면 80분 동안 1번밖에 저장되지 않음. 평가는 **actor가 끝난 시점의 가장 최근 체크포인트**(`learner_*/checkpoints/last`)로 함(모든 실행 같은 규칙, 최대 약 11분 전 가중치). 체크포인트마다 LeRobot이 온라인 버퍼를 데이터셋으로 저장하므로 온라인 장면(보상 해킹 여부)을 나중에 볼 수 있음.
 - **블라인드 순서표:** `hilreview schedule --seed 20261216` (6회, 블록 2개). 처음 만든 순서표(시드 20261215)는 어시스턴트가 확인 명령 출력에 한 실행의 분류기 경로를 보여 조건이 드러나서 **폐기하고 새 ID로 다시 만듦**. 한계: 실행 폴더의 바로가기(`classifier`, `demos`)를 `ls -l`로 보면 조건이 드러나므로 조작자는 실행 폴더를 열어 보지 않음.
 - **도구:** `scripts/online.sh learner|actor <run>` (실행마다 시간이 붙은 출력 폴더, actor는 `--policy.device cpu`), `scripts/train_monitor.py --run <run>` (http://127.0.0.1:8766, actor 기록을 따라가며 다음 물체 자리·개입 단계 안내, 가짜 성공 표시 F → `train_judgments.jsonl`), `scripts/eval_policy.py --run <run>` (http://127.0.0.1:8765, 체크포인트를 학습 없이 불러 20개 평가 자리를 섞은 순서로 실행, 사람 판정 S/F → `eval_<시각>.json`, 이어서 하기 지원). 평가 정책 호출은 actor와 같음(preprocessor → select_action → postprocessor). 체크포인트에는 고정된 사전학습 영상 인코더와 공유 인코더의 별칭 이름이 저장되지 않으므로 그것만 허용하고, 저장·불러오기 왕복 시험에서 222개 텐서가 모두 같음을 확인.
+
+## D-48 온라인 actor도 에피소드 사이에 사람 시작 신호까지 대기 (2026-12-15, 사용자 요청)
+- LeRobot 8c920c42의 온라인 actor는 리셋 후 항상 5초만 기다림(`make_robot_env`가 `reset_time_s`를 넘기지 않음). 사용자: 물체를 다시 놓기에 너무 짧음.
+- → `scripts/actor_wait.py`: 이 프로세스 안에서만 `gym_manipulator.reset_follower_position`을 감싸, 팔이 시작 자세에 도착한 **직후·첫 관측 전에** 사람 신호(기록 화면 [시작]·Enter, 터미널 Enter, 게임패드 B)를 기다림. 첫 장면에 새로 놓은 물체가 찍히고, 대기 중에는 환경 스텝이 진행되지 않아 30,000스텝 예산에 포함되지 않음. LeRobot 코드는 고치지 않음. 가짜 팔·가짜 actor로 "이동 → 대기 → 시작 → 관측" 순서를 2회 확인.
+- 차이 기록: 대기 중에도 learner는 버퍼로 계속 학습하므로, 사람이 오래 기다리게 하면 같은 환경 스텝에 대한 최적화 스텝 수가 조금 늘어남(모든 조건에 같은 방식).
+- 조작 규칙 전체: `docs/OPERATOR_GUIDE.md`.

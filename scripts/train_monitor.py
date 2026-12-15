@@ -6,6 +6,7 @@ actor 기록(`runs/<run>/actor_*/logs/*.log`의 "[ACTOR] Global step N: Episode 
   - 다음에 물체를 놓을 자리 (8곳을 섞은 순서, 실행마다 다름)
   - 지금 단계의 개입 규칙 (초반 / 중반 / 후반)
 을 보여 주고, 사람 판정을 받습니다. 기본값: 분류기가 성공으로 끝냈으면 "성공", 시간 초과면 "실패".
+  대기 중이면 [시작] 버튼 / Enter = 다음 에피소드 시작 (actor_wait.py, D-48)
   F = 직전 에피소드를 "가짜 성공"(분류기는 성공, 실제는 실패)으로 바꿈   S = 직전 시간 초과를 "실제 성공"으로 바꿈
   (목록의 각 줄을 눌러도 바뀜) -> runs/<run>/train_judgments.jsonl (가짜 성공 종료 = 핵심 측정, D-26/D-46)
 
@@ -32,13 +33,15 @@ body{font-family:sans-serif;margin:0;background:#111;color:#eee}#bar{padding:18p
 table{border-collapse:collapse;margin:0 26px;font-size:18px}td,th{padding:4px 12px;border-bottom:1px solid #333;cursor:pointer}
 .fake{color:#ff6b6b;font-weight:bold}.ok{color:#6fd18a}.no{color:#aaa}button{font-size:20px;padding:10px 24px;border-radius:8px;border:0;margin-right:8px;cursor:pointer}
 </style></head><body><div id="bar">불러오는 중...</div><div id="info"></div>
-<div style="padding:0 26px 10px"><button style="background:#c0392b;color:#fff" onclick="post('/mark/last/fake')">직전 = 가짜 성공 (F)</button>
+<div id="wait" style="display:none;padding:16px 26px;background:#b58900;color:#111;font-size:28px;font-weight:bold">대기 중: 물체를 <span id="wpos"></span>번 자리에 놓고 손을 뺀 뒤
+<button style="background:#111;color:#fff;font-size:26px" onclick="post('/go')">시작 (Enter)</button></div>
+<div style="padding:10px 26px 10px"><button style="background:#c0392b;color:#fff" onclick="post('/mark/last/fake')">직전 = 가짜 성공 (F)</button>
 <button style="background:#1e8c6e;color:#fff" onclick="post('/mark/last/real')">직전 시간초과 = 실제 성공 (S)</button></div>
 <table id="t"></table><script>
 function post(p){fetch(p,{method:'POST'})}
-document.addEventListener('keydown',e=>{if(e.key=='f'||e.key=='F')post('/mark/last/fake');if(e.key=='s'||e.key=='S')post('/mark/last/real')});
+document.addEventListener('keydown',e=>{if(e.key=='Enter')post('/go');if(e.key=='f'||e.key=='F')post('/mark/last/fake');if(e.key=='s'||e.key=='S')post('/mark/last/real')});
 async function tick(){try{const s=await (await fetch('/status')).json();
-document.getElementById('bar').textContent=s.bar;
+document.getElementById('bar').textContent=s.bar;document.getElementById('wait').style.display=s.waiting?'block':'none';document.getElementById('wpos').textContent=s.next_pos;
 document.getElementById('info').innerHTML=`다음 물체 자리: <b class="pos">${s.next_pos}번</b> &nbsp; (그다음 ${s.after}) <br>${s.rule}<br>${s.counts}`;
 document.getElementById('t').innerHTML='<tr><th>#</th><th>스텝</th><th>끝난 방식</th><th>사람 판정 (눌러서 바꾸기)</th><th>자리</th></tr>'+
 s.eps.slice().reverse().map(e=>`<tr onclick="post('/toggle/${e.n}')"><td>${e.n}</td><td>${e.step}</td><td>${e.reward>0?'분류기 성공':'시간초과/기타'}</td>
@@ -100,6 +103,12 @@ def main() -> int:
 
     threading.Thread(target=follow, daemon=True).start()
 
+    def waiting() -> bool:
+        try:
+            return bool(json.loads((rd / "actor_wait.json").read_text()).get("waiting"))
+        except (OSError, ValueError):
+            return False
+
     def status():
         with lock:
             n = len(eps)
@@ -114,7 +123,7 @@ def main() -> int:
                     "next_pos": pos_list[n], "after": " → ".join(str(p) for p in pos_list[n + 1:n + 4]),
                     "rule": f"개입 규칙 ({phase}). Y는 누르지 않음. 복구 불가면 A.",
                     "counts": f"분류기 성공 종료 {clf} (그중 가짜 성공 {fake}) | 시간초과/기타 {n - clf}",
-                    "eps": eps[-40:]}
+                    "eps": eps[-40:], "waiting": waiting()}
 
     class H(BaseHTTPRequestHandler):
         def log_message(self, *x):
@@ -134,6 +143,11 @@ def main() -> int:
                 self._send(200, PAGE.encode(), "text/html; charset=utf-8")
 
         def do_POST(self):
+            if self.path == "/go":
+                if waiting():
+                    (rd / "go").touch()
+                self._send(200, b"ok", "text/plain")
+                return
             with lock:
                 if eps and self.path == "/mark/last/fake" and eps[-1]["reward"] > 0:
                     eps[-1]["human"] = False
