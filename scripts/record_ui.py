@@ -118,7 +118,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter')fetch('/start',{metho
 </script></body></html>"""
 
 
-def make_server(ui: UI, port: int) -> ThreadingHTTPServer:
+def make_server(ui: UI, port: int, page: str | None = None, extra_post=None) -> ThreadingHTTPServer:
+    page = PAGE if page is None else page
     class H(BaseHTTPRequestHandler):
         def log_message(self, *a):
             pass
@@ -132,7 +133,7 @@ def make_server(ui: UI, port: int) -> ThreadingHTTPServer:
 
         def do_GET(self):
             if self.path == "/" or self.path.startswith("/index"):
-                self._send(200, PAGE.encode(), "text/html; charset=utf-8")
+                self._send(200, page.encode(), "text/html; charset=utf-8")
             elif self.path.startswith("/status"):
                 self._send(200, json.dumps(ui.get(), ensure_ascii=False).encode(), "application/json")
             elif self.path.startswith("/img/"):
@@ -144,6 +145,9 @@ def make_server(ui: UI, port: int) -> ThreadingHTTPServer:
                 self._send(404, b"", "text/plain")
 
         def do_POST(self):
+            if extra_post is not None and extra_post(self.path):
+                self._send(200, b"ok", "text/plain")
+                return
             if self.path.startswith("/start"):
                 if ui.get()["phase"] == "waiting":
                     ui.start_event.set()

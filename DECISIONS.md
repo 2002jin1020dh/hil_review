@@ -359,3 +359,9 @@ LeRobot `8c920c42` 코드를 다시 읽고, 노트북에서 실제 `ReplayBuffer
 - 함께: (1) 본 실험 분류기는 온라인에 쓰기 전에 저장 데이터로 "빈 그리퍼 + 용기 가장자리" 장면에서 속지 않는지 확인, (2) 온라인 학습 중 에피소드마다 실제 성공 여부를 기록해 가짜 성공 종료를 셈(`log-episodes`, D-26).
 - 녹화: 세션마다 별도 LeRobot 데이터셋(`hil/main_s1`…`s4`, `record_ui`는 이어 쓰기를 지원하지 않음). 4세션이 끝나면 LeRobot `aggregate`로 하나로 합친 뒤 키프레임을 뽑음. 세션마다 자리·방식 순서 시드를 다르게(`--seed 1`…`4`).
 - 수집 방식 순서: 세션마다 25개 한 블록을 섞음. `--modes` s1 `13:7:5`, s2 `12:8:5`, s3 `13:7:5`, s4 `12:8:5` → 합계 50/30/20 (D-32). 명령: `record_ui.py --config_path configs/main/record_s<N>.json --positions 1-8 --modes <위> --session s<N> --seed <N>`.
+
+## D-47 온라인 실행·평가 준비 (2026-12-15, 사용자 결정 포함)
+- **학습량: 실행마다 `policy.online_steps` = 30,000 환경 스텝** (사용자 결정; P3 기준 약 80분). actor가 이 값에 도달하면 스스로 멈춤. 조작은 사용자가 직접(블라인드: 실행 ID만 봄).
+- **체크포인트 `save_freq` 5,000 → 1,000** 최적화 스텝: P3에서 learner가 6분에 약 500스텝이라 5,000이면 80분 동안 1번밖에 저장되지 않음. 평가는 **actor가 끝난 시점의 가장 최근 체크포인트**(`learner_*/checkpoints/last`)로 함(모든 실행 같은 규칙, 최대 약 11분 전 가중치). 체크포인트마다 LeRobot이 온라인 버퍼를 데이터셋으로 저장하므로 온라인 장면(보상 해킹 여부)을 나중에 볼 수 있음.
+- **블라인드 순서표:** `hilreview schedule --seed 20261216` (6회, 블록 2개). 처음 만든 순서표(시드 20261215)는 어시스턴트가 확인 명령 출력에 한 실행의 분류기 경로를 보여 조건이 드러나서 **폐기하고 새 ID로 다시 만듦**. 한계: 실행 폴더의 바로가기(`classifier`, `demos`)를 `ls -l`로 보면 조건이 드러나므로 조작자는 실행 폴더를 열어 보지 않음.
+- **도구:** `scripts/online.sh learner|actor <run>` (실행마다 시간이 붙은 출력 폴더, actor는 `--policy.device cpu`), `scripts/train_monitor.py --run <run>` (http://127.0.0.1:8766, actor 기록을 따라가며 다음 물체 자리·개입 단계 안내, 가짜 성공 표시 F → `train_judgments.jsonl`), `scripts/eval_policy.py --run <run>` (http://127.0.0.1:8765, 체크포인트를 학습 없이 불러 20개 평가 자리를 섞은 순서로 실행, 사람 판정 S/F → `eval_<시각>.json`, 이어서 하기 지원). 평가 정책 호출은 actor와 같음(preprocessor → select_action → postprocessor). 체크포인트에는 고정된 사전학습 영상 인코더와 공유 인코더의 별칭 이름이 저장되지 않으므로 그것만 허용하고, 저장·불러오기 왕복 시험에서 222개 텐서가 모두 같음을 확인.
