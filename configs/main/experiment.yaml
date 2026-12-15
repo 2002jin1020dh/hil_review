@@ -10,6 +10,7 @@ data:
     vlm_suggestions: /home/jin/research/data/main_keyframes/vlm_suggestions.jsonl
     pool_reviews: /home/jin/research/data/main_keyframes/review_pool.jsonl
     audit_reviews: /home/jin/research/data/main_keyframes/review_audit.jsonl
+    classifier_scores: /home/jin/research/data/main_clf/classifier_scores.jsonl   # hilreview score, runtime 입력, val+audit
 
 splits: {group_by: episode_id, stratify_by: [collection_mode], seed: 20261214, audit_fraction: 0.25, val_fraction: 0.2}   # = how splits.json was frozen
 
