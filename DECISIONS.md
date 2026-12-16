@@ -401,3 +401,8 @@ LeRobot `8c920c42` 코드를 다시 읽고, 노트북에서 실제 `ReplayBuffer
 - 14:33:13 커널 기록 "usb 5-1.3: USB disconnect"(손목 카메라) → `OpenCVCamera(/dev/cam_wrist) read thread is not running`으로 actor 종료, 토크 꺼짐. 마지막 끝난 에피소드 환경 스텝 5,964(진행 중이던 에피소드는 버려짐).
 - 조작자가 USB를 다시 꽂음(14:33:55 인식), 14:34:32 남은 양만 새 actor: `online.sh actor run-aeda90ca --policy.online_steps=24036` (`actor_1216_143432`, D-51과 같은 처리). 학습된 가중치는 14:34:45 도착했지만 actor는 에피소드가 끝날 때 적용하므로, 첫 에피소드는 시작하자마자 개입해 끝까지 사람이 함.
 - 케이블이 팔 움직임에 당겨지지 않게 여유를 두도록 정리.
+
+## D-54 run-c587d55b(실행 5) EE 점프로 actor 중단·이어 하기 (2026-12-16)
+- 19:26:16 리셋 직후 첫 동작에서 `ValueError: EE jump 0.182m > 0.05m` → actor 종료, 팔로워 토크 꺼짐(D-51과 같은 안전장치). 마지막 끝난 에피소드 환경 스텝 27,980.
+- 19:27:15 남은 양만 새 actor: `online.sh actor run-c587d55b --policy.online_steps=2020` (`actor_1216_192715`). 가중치 19:29:10 도착, 첫 에피소드는 사람이 끝까지 함. 19:33:14 `Policy loop finished`.
+- wandb 개입 기록: learner 체크포인트 저장(19:23–19:28) 동안 밀린 앞 actor 에피소드 행이 19:28:19에 한꺼번에 기록됨 → 시각으로 나누면 틀림. 기록 순서에서 스텝이 줄어드는 곳으로 구간을 나눔.
