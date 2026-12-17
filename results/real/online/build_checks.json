@@ -1,0 +1,87 @@
+{
+ "run-35e0a710": {
+  "train": 193,
+  "wandb_matched": 193,
+  "wandb_missing": [],
+  "steps_mismatch": [],
+  "eval": 20,
+  "eval_file": "eval_1215_150158.json",
+  "checkpoint_step": {
+   "step": 17000,
+   "interaction_step": 0
+  }
+ },
+ "run-21c2a0e2": {
+  "train": 243,
+  "wandb_matched": 243,
+  "wandb_missing": [],
+  "steps_mismatch": [],
+  "eval": 20,
+  "eval_file": "eval_1215_185453.json",
+  "checkpoint_step": {
+   "step": 5000,
+   "interaction_step": 0
+  }
+ },
+ "run-3735db43": {
+  "train": 180,
+  "wandb_matched": 174,
+  "wandb_missing": [
+   175,
+   176,
+   177,
+   178,
+   179,
+   180
+  ],
+  "steps_mismatch": [],
+  "eval": 20,
+  "eval_file": "eval_1216_125753.json",
+  "checkpoint_step": {
+   "step": 5000,
+   "interaction_step": 0
+  }
+ },
+ "run-aeda90ca": {
+  "train": 224,
+  "wandb_matched": 219,
+  "wandb_missing": [
+   220,
+   221,
+   222,
+   223,
+   224
+  ],
+  "steps_mismatch": [],
+  "eval": 20,
+  "eval_file": "eval_1216_154630.json",
+  "checkpoint_step": {
+   "step": 6000,
+   "interaction_step": 0
+  }
+ },
+ "run-c587d55b": {
+  "train": 216,
+  "wandb_matched": 216,
+  "wandb_missing": [],
+  "steps_mismatch": [],
+  "eval": 20,
+  "eval_file": "eval_1216_193457.json",
+  "checkpoint_step": {
+   "step": 6000,
+   "interaction_step": 0
+  }
+ },
+ "run-e2ef3d66": {
+  "train": 232,
+  "wandb_matched": 232,
+  "wandb_missing": [],
+  "steps_mismatch": [],
+  "eval": 20,
+  "eval_file": "eval_1216_220814.json",
+  "checkpoint_step": {
+   "step": 6000,
+   "interaction_step": 28402
+  }
+ }
+}
