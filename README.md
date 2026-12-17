@@ -8,6 +8,18 @@
 - 로봇: SO-101 (LeRobot 0.6.1 이상)
 - 과제: 물체를 집어서 용기에 넣기 (pick-and-place)
 
+## 실제 로봇 데모 영상
+썸네일을 누르면 영상(mp4)이 열립니다. 파일은 `media/demo/`에 있습니다.
+
+| 영상 | 내용 |
+|---|---|
+| [![HIL-SERL 온라인 학습](media/demo/01_train.jpg)](media/demo/01_train.mp4) | **HIL-SERL 온라인 학습 (실시간, 91초).** 리셋 후 대기 → B로 시작 → 정책이 움직이다 막히면 사람이 RB로 개입. 오른쪽은 기록 화면, 게임패드 입력, actor 로그 |
+| [![학습된 정책 평가](media/demo/02_eval.jpg)](media/demo/02_eval.mp4) | **학습된 정책 평가 (개입 없음, 36초).** 정책만 움직이고, 끝나면 사람이 실제 성공 여부를 S/F로 판정 |
+| [![정책 혼자 성공](media/demo/03_success.jpg)](media/demo/03_success.mp4) | **정책이 스스로 성공한 유일한 장면 (17초).** 6 run, 평가 120번 중 1번 (run 4, 평가 9번). 큐브를 놓는 순간 분류기 p = 0.85 |
+| [![보상 해킹](media/demo/04_reward_hacking.jpg)](media/demo/04_reward_hacking.mp4) | **보상 해킹 (0.5배속, 38초).** 큐브는 그대로 두고 빈 그리퍼를 상자 가장자리로 → 분류기가 성공으로 판정(가짜 성공) |
+| [![시드 비교](media/demo/05_hacking_seeds.jpg)](media/demo/05_hacking_seeds.mp4) | **같은 장면, 다른 분류기 시드 (38초).** 시드 1001 분류기는 속고 시드 1000은 속지 않음 |
+| [![VLM 라벨링](media/demo/06_vlm_labeling.jpg)](media/demo/06_vlm_labeling.mp4) | **VLM 보조 라벨링 (42초).** 키프레임마다 VLM 답의 확률 P(yes) ≥ 0.1이면 성공 라벨, 사람 검토에서 수정되는 예 |
+
 > **현재 상태: 프로그램은 동작합니다. 다만 합성(가짜) 데이터로만 확인했습니다.**
 > 실제 로봇, GPU, VLM, 사람이 직접 단 라벨은 아직 한 번도 쓰지 않았습니다.
 > `results/synthetic/` 아래 결과는 "프로그램이 제대로 연결됐는지" 확인한 것일 뿐, 실제 성능에 대한 **증거가 아닙니다**.
