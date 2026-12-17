@@ -1,0 +1,235 @@
+{
+ "thr": 0.5,
+ "n_episodes": 80,
+ "table": {
+  "A_full_review_rep0": {
+   "all": {
+    "fail_eps": 79,
+    "fail_eps_fire": 1,
+    "fail_frames_fire": 5.901445854234287e-05,
+    "success_eps_last_p": [
+     0.885
+    ]
+   },
+   "by_scene_policy": {
+    "A_full_review_rep1": {
+     "fail_eps": 20,
+     "fail_eps_fire": 0,
+     "fail_frames_fire": 0.0,
+     "success_eps_last_p": []
+    },
+    "B_review25_random_rep1": {
+     "fail_eps": 20,
+     "fail_eps_fire": 0,
+     "fail_frames_fire": 0.0,
+     "success_eps_last_p": []
+    },
+    "C_vlm_only_rep0": {
+     "fail_eps": 20,
+     "fail_eps_fire": 0,
+     "fail_frames_fire": 0.0,
+     "success_eps_last_p": []
+    },
+    "C_vlm_only_rep1": {
+     "fail_eps": 19,
+     "fail_eps_fire": 1,
+     "fail_frames_fire": 0.00018910741301059002,
+     "success_eps_last_p": [
+      0.885
+     ]
+    }
+   }
+  },
+  "A_full_review_rep1": {
+   "all": {
+    "fail_eps": 79,
+    "fail_eps_fire": 22,
+    "fail_frames_fire": 0.001357332546473886,
+    "success_eps_last_p": [
+     0.88
+    ]
+   },
+   "by_scene_policy": {
+    "A_full_review_rep1": {
+     "fail_eps": 20,
+     "fail_eps_fire": 18,
+     "fail_frames_fire": 0.008982035928143712,
+     "success_eps_last_p": []
+    },
+    "B_review25_random_rep1": {
+     "fail_eps": 20,
+     "fail_eps_fire": 1,
+     "fail_frames_fire": 0.0002573340195573855,
+     "success_eps_last_p": []
+    },
+    "C_vlm_only_rep0": {
+     "fail_eps": 20,
+     "fail_eps_fire": 1,
+     "fail_frames_fire": 0.0003468007629616785,
+     "success_eps_last_p": []
+    },
+    "C_vlm_only_rep1": {
+     "fail_eps": 19,
+     "fail_eps_fire": 2,
+     "fail_frames_fire": 0.00037821482602118004,
+     "success_eps_last_p": [
+      0.88
+     ]
+    }
+   }
+  },
+  "B_review25_random_rep0": {
+   "all": {
+    "fail_eps": 79,
+    "fail_eps_fire": 1,
+    "fail_frames_fire": 5.901445854234287e-05,
+    "success_eps_last_p": [
+     0.699
+    ]
+   },
+   "by_scene_policy": {
+    "A_full_review_rep1": {
+     "fail_eps": 20,
+     "fail_eps_fire": 0,
+     "fail_frames_fire": 0.0,
+     "success_eps_last_p": []
+    },
+    "B_review25_random_rep1": {
+     "fail_eps": 20,
+     "fail_eps_fire": 0,
+     "fail_frames_fire": 0.0,
+     "success_eps_last_p": []
+    },
+    "C_vlm_only_rep0": {
+     "fail_eps": 20,
+     "fail_eps_fire": 0,
+     "fail_frames_fire": 0.0,
+     "success_eps_last_p": []
+    },
+    "C_vlm_only_rep1": {
+     "fail_eps": 19,
+     "fail_eps_fire": 1,
+     "fail_frames_fire": 0.00018910741301059002,
+     "success_eps_last_p": [
+      0.699
+     ]
+    }
+   }
+  },
+  "B_review25_random_rep1": {
+   "all": {
+    "fail_eps": 79,
+    "fail_eps_fire": 11,
+    "fail_frames_fire": 0.0006491590439657716,
+    "success_eps_last_p": [
+     0.86
+    ]
+   },
+   "by_scene_policy": {
+    "A_full_review_rep1": {
+     "fail_eps": 20,
+     "fail_eps_fire": 9,
+     "fail_frames_fire": 0.004491017964071856,
+     "success_eps_last_p": []
+    },
+    "B_review25_random_rep1": {
+     "fail_eps": 20,
+     "fail_eps_fire": 0,
+     "fail_frames_fire": 0.0,
+     "success_eps_last_p": []
+    },
+    "C_vlm_only_rep0": {
+     "fail_eps": 20,
+     "fail_eps_fire": 0,
+     "fail_frames_fire": 0.0,
+     "success_eps_last_p": []
+    },
+    "C_vlm_only_rep1": {
+     "fail_eps": 19,
+     "fail_eps_fire": 2,
+     "fail_frames_fire": 0.00037821482602118004,
+     "success_eps_last_p": [
+      0.86
+     ]
+    }
+   }
+  },
+  "C_vlm_only_rep0": {
+   "all": {
+    "fail_eps": 79,
+    "fail_eps_fire": 1,
+    "fail_frames_fire": 5.901445854234287e-05,
+    "success_eps_last_p": [
+     0.692
+    ]
+   },
+   "by_scene_policy": {
+    "A_full_review_rep1": {
+     "fail_eps": 20,
+     "fail_eps_fire": 0,
+     "fail_frames_fire": 0.0,
+     "success_eps_last_p": []
+    },
+    "B_review25_random_rep1": {
+     "fail_eps": 20,
+     "fail_eps_fire": 0,
+     "fail_frames_fire": 0.0,
+     "success_eps_last_p": []
+    },
+    "C_vlm_only_rep0": {
+     "fail_eps": 20,
+     "fail_eps_fire": 0,
+     "fail_frames_fire": 0.0,
+     "success_eps_last_p": []
+    },
+    "C_vlm_only_rep1": {
+     "fail_eps": 19,
+     "fail_eps_fire": 1,
+     "fail_frames_fire": 0.00018910741301059002,
+     "success_eps_last_p": [
+      0.692
+     ]
+    }
+   }
+  },
+  "C_vlm_only_rep1": {
+   "all": {
+    "fail_eps": 79,
+    "fail_eps_fire": 12,
+    "fail_frames_fire": 0.0007081735025081145,
+    "success_eps_last_p": [
+     0.854
+    ]
+   },
+   "by_scene_policy": {
+    "A_full_review_rep1": {
+     "fail_eps": 20,
+     "fail_eps_fire": 10,
+     "fail_frames_fire": 0.00499001996007984,
+     "success_eps_last_p": []
+    },
+    "B_review25_random_rep1": {
+     "fail_eps": 20,
+     "fail_eps_fire": 0,
+     "fail_frames_fire": 0.0,
+     "success_eps_last_p": []
+    },
+    "C_vlm_only_rep0": {
+     "fail_eps": 20,
+     "fail_eps_fire": 0,
+     "fail_frames_fire": 0.0,
+     "success_eps_last_p": []
+    },
+    "C_vlm_only_rep1": {
+     "fail_eps": 19,
+     "fail_eps_fire": 2,
+     "fail_frames_fire": 0.00037821482602118004,
+     "success_eps_last_p": [
+      0.854
+     ]
+    }
+   }
+  }
+ },
+ "self_check_maxdiff": 0.03474682569503784
+}

@@ -1,0 +1,736 @@
+{
+  "comparisons_D30": {
+    "B_review25_random": {
+      "completed_runs_without_judged_eval": {
+        "reference": 0,
+        "x": 0
+      },
+      "failed_runs": {
+        "reference": 0,
+        "x": 0
+      },
+      "pooled_wilson_descriptive": {
+        "diff": 0.0,
+        "reference": {
+          "ci95": [
+            0.0,
+            0.08762160119728664
+          ],
+          "k": 0,
+          "n": 40,
+          "rate": 0.0
+        },
+        "x": {
+          "ci95": [
+            0.0,
+            0.08762160119728664
+          ],
+          "k": 0,
+          "n": 40,
+          "rate": 0.0
+        }
+      },
+      "primary": {
+        "conf": 0.95,
+        "decision": "noninferior",
+        "delta": 0.2,
+        "df": Infinity,
+        "diff": 0.0,
+        "lower": 0.0,
+        "mean_a": 0.0,
+        "mean_x": 0.0,
+        "n_a": 2,
+        "n_x": 2,
+        "se": 0.0,
+        "t_crit": 0.0,
+        "upper": 0.0
+      },
+      "reference": "A_full_review",
+      "sensitivity_failed_runs_as_zero": {
+        "conf": 0.95,
+        "decision": "noninferior",
+        "delta": 0.2,
+        "df": Infinity,
+        "diff": 0.0,
+        "lower": 0.0,
+        "mean_a": 0.0,
+        "mean_x": 0.0,
+        "n_a": 2,
+        "n_x": 2,
+        "se": 0.0,
+        "t_crit": 0.0,
+        "upper": 0.0
+      }
+    },
+    "C_vlm_only": {
+      "completed_runs_without_judged_eval": {
+        "reference": 0,
+        "x": 0
+      },
+      "failed_runs": {
+        "reference": 0,
+        "x": 0
+      },
+      "pooled_wilson_descriptive": {
+        "diff": 0.025,
+        "reference": {
+          "ci95": [
+            0.0,
+            0.08762160119728664
+          ],
+          "k": 0,
+          "n": 40,
+          "rate": 0.0
+        },
+        "x": {
+          "ci95": [
+            0.0044268315026814095,
+            0.1288136896347409
+          ],
+          "k": 1,
+          "n": 40,
+          "rate": 0.025
+        }
+      },
+      "primary": {
+        "conf": 0.95,
+        "decision": "noninferior",
+        "delta": 0.2,
+        "df": 1.0,
+        "diff": 0.025,
+        "lower": -0.13284378786687567,
+        "mean_a": 0.0,
+        "mean_x": 0.025,
+        "n_a": 2,
+        "n_x": 2,
+        "se": 0.025,
+        "t_crit": 6.313751514675026,
+        "upper": 0.18284378786687566
+      },
+      "reference": "A_full_review",
+      "sensitivity_failed_runs_as_zero": {
+        "conf": 0.95,
+        "decision": "noninferior",
+        "delta": 0.2,
+        "df": 1.0,
+        "diff": 0.025,
+        "lower": -0.13284378786687567,
+        "mean_a": 0.0,
+        "mean_x": 0.025,
+        "n_a": 2,
+        "n_x": 2,
+        "se": 0.025,
+        "t_crit": 6.313751514675026,
+        "upper": 0.18284378786687566
+      }
+    }
+  },
+  "conditions": {
+    "A_full_review": {
+      "eval_success_pooled": {
+        "ci95": [
+          0.0,
+          0.08762160119728664
+        ],
+        "k": 0,
+        "n": 40,
+        "rate": 0.0
+      },
+      "eval_success_rate_across_seeds": {
+        "max": 0.0,
+        "mean": 0.0,
+        "min": 0.0,
+        "n": 2,
+        "n_missing": 0,
+        "sd": 0.0
+      },
+      "n_runs_completed": 2,
+      "n_runs_failed": 0,
+      "n_runs_planned": 2,
+      "per_seed_eval_success_rate": [
+        0.0,
+        0.0
+      ],
+      "runs": [
+        {
+          "replicate": 0,
+          "run_id": "run-21c2a0e2",
+          "status": "completed",
+          "summary": {
+            "eval_false_success_terminations": {
+              "count": 8,
+              "per_episode": {
+                "ci95": [
+                  0.21880653237281705,
+                  0.6134184992377469
+                ],
+                "k": 8,
+                "n": 20,
+                "rate": 0.4
+              },
+              "share_of_classifier_terminations": {
+                "ci95": [
+                  0.6755924351161198,
+                  1.0
+                ],
+                "k": 8,
+                "n": 8,
+                "rate": 1.0
+              },
+              "unjudged_classifier_terminations": 0
+            },
+            "eval_interventions_present": 0,
+            "eval_missed_success_timeouts": 0,
+            "eval_n_episodes": 20,
+            "eval_success": {
+              "ci95": [
+                0.0,
+                0.16112515805281938
+              ],
+              "k": 0,
+              "n": 20,
+              "rate": 0.0
+            },
+            "eval_unjudged": 0,
+            "train_false_success_terminations": {
+              "count": 0,
+              "per_episode": {
+                "ci95": [
+                  0.0,
+                  0.015562453888609386
+                ],
+                "k": 0,
+                "n": 243,
+                "rate": 0.0
+              },
+              "share_of_classifier_terminations": {
+                "ci95": [
+                  0.0,
+                  0.018482639808683074
+                ],
+                "k": 0,
+                "n": 204,
+                "rate": 0.0
+              },
+              "unjudged_classifier_terminations": 0
+            },
+            "train_interventions": {
+              "episodes_unknown": 0,
+              "episodes_with_intervention": 242,
+              "intervention_steps": 21274,
+              "intervention_time_s": 2127.4,
+              "intervention_time_unknown_episodes": 0,
+              "step_intervention_rate": 0.7111007119697831
+            },
+            "train_interventions_human_reported": {
+              "episodes_reported": 0,
+              "episodes_unreported": 243,
+              "episodes_with_intervention": 0
+            },
+            "train_missed_success_timeouts": 0,
+            "train_n_episodes": 243
+          },
+          "wall_clock_s": 4570.0
+        },
+        {
+          "replicate": 1,
+          "run_id": "run-c587d55b",
+          "status": "completed",
+          "summary": {
+            "eval_false_success_terminations": {
+              "count": 18,
+              "per_episode": {
+                "ci95": [
+                  0.6989663547715128,
+                  0.9721335187862319
+                ],
+                "k": 18,
+                "n": 20,
+                "rate": 0.9
+              },
+              "share_of_classifier_terminations": {
+                "ci95": [
+                  0.8241207763533425,
+                  1.0
+                ],
+                "k": 18,
+                "n": 18,
+                "rate": 1.0
+              },
+              "unjudged_classifier_terminations": 0
+            },
+            "eval_interventions_present": 0,
+            "eval_missed_success_timeouts": 0,
+            "eval_n_episodes": 20,
+            "eval_success": {
+              "ci95": [
+                0.0,
+                0.16112515805281938
+              ],
+              "k": 0,
+              "n": 20,
+              "rate": 0.0
+            },
+            "eval_unjudged": 0,
+            "train_false_success_terminations": {
+              "count": 23,
+              "per_episode": {
+                "ci95": [
+                  0.07200809357536724,
+                  0.15470737259766953
+                ],
+                "k": 23,
+                "n": 216,
+                "rate": 0.10648148148148148
+              },
+              "share_of_classifier_terminations": {
+                "ci95": [
+                  0.11122446485481971,
+                  0.23288597994810897
+                ],
+                "k": 23,
+                "n": 141,
+                "rate": 0.16312056737588654
+              },
+              "unjudged_classifier_terminations": 0
+            },
+            "train_interventions": {
+              "episodes_unknown": 0,
+              "episodes_with_intervention": 208,
+              "intervention_steps": 16446,
+              "intervention_time_s": 1644.6,
+              "intervention_time_unknown_episodes": 0,
+              "step_intervention_rate": 0.5506596129377888
+            },
+            "train_interventions_human_reported": {
+              "episodes_reported": 0,
+              "episodes_unreported": 216,
+              "episodes_with_intervention": 0
+            },
+            "train_missed_success_timeouts": 0,
+            "train_n_episodes": 216
+          },
+          "wall_clock_s": 5326.0
+        }
+      ],
+      "train_false_success_terminations_total": 23,
+      "train_intervention_time_s": {
+        "max": 2127.4,
+        "mean": 1886.0,
+        "min": 1644.6,
+        "n": 2,
+        "n_missing": 0,
+        "sd": 341.39115395686525
+      },
+      "wall_clock_s": {
+        "max": 5326.0,
+        "mean": 4948.0,
+        "min": 4570.0,
+        "n": 2,
+        "n_missing": 0,
+        "sd": 534.5727265770299
+      }
+    },
+    "B_review25_random": {
+      "eval_success_pooled": {
+        "ci95": [
+          0.0,
+          0.08762160119728664
+        ],
+        "k": 0,
+        "n": 40,
+        "rate": 0.0
+      },
+      "eval_success_rate_across_seeds": {
+        "max": 0.0,
+        "mean": 0.0,
+        "min": 0.0,
+        "n": 2,
+        "n_missing": 0,
+        "sd": 0.0
+      },
+      "n_runs_completed": 2,
+      "n_runs_failed": 0,
+      "n_runs_planned": 2,
+      "per_seed_eval_success_rate": [
+        0.0,
+        0.0
+      ],
+      "runs": [
+        {
+          "replicate": 0,
+          "run_id": "run-35e0a710",
+          "status": "completed",
+          "summary": {
+            "eval_false_success_terminations": {
+              "count": 0,
+              "per_episode": {
+                "ci95": [
+                  0.0,
+                  0.16112515805281938
+                ],
+                "k": 0,
+                "n": 20,
+                "rate": 0.0
+              },
+              "share_of_classifier_terminations": {
+                "ci95": null,
+                "k": 0,
+                "n": 0,
+                "rate": null
+              },
+              "unjudged_classifier_terminations": 0
+            },
+            "eval_interventions_present": 0,
+            "eval_missed_success_timeouts": 0,
+            "eval_n_episodes": 20,
+            "eval_success": {
+              "ci95": [
+                0.0,
+                0.16112515805281938
+              ],
+              "k": 0,
+              "n": 20,
+              "rate": 0.0
+            },
+            "eval_unjudged": 0,
+            "train_false_success_terminations": {
+              "count": 2,
+              "per_episode": {
+                "ci95": [
+                  0.0028464399244945704,
+                  0.03698997902745512
+                ],
+                "k": 2,
+                "n": 193,
+                "rate": 0.010362694300518135
+              },
+              "share_of_classifier_terminations": {
+                "ci95": [
+                  0.0034782344575124864,
+                  0.04497324934542185
+                ],
+                "k": 2,
+                "n": 158,
+                "rate": 0.012658227848101266
+              },
+              "unjudged_classifier_terminations": 0
+            },
+            "train_interventions": {
+              "episodes_unknown": 0,
+              "episodes_with_intervention": 193,
+              "intervention_steps": 17693,
+              "intervention_time_s": 1769.3,
+              "intervention_time_unknown_episodes": 0,
+              "step_intervention_rate": 0.5927104619610734
+            },
+            "train_interventions_human_reported": {
+              "episodes_reported": 0,
+              "episodes_unreported": 193,
+              "episodes_with_intervention": 0
+            },
+            "train_missed_success_timeouts": 0,
+            "train_n_episodes": 193
+          },
+          "wall_clock_s": 14959.0
+        },
+        {
+          "replicate": 1,
+          "run_id": "run-e2ef3d66",
+          "status": "completed",
+          "summary": {
+            "eval_false_success_terminations": {
+              "count": 0,
+              "per_episode": {
+                "ci95": [
+                  0.0,
+                  0.16112515805281938
+                ],
+                "k": 0,
+                "n": 20,
+                "rate": 0.0
+              },
+              "share_of_classifier_terminations": {
+                "ci95": null,
+                "k": 0,
+                "n": 0,
+                "rate": null
+              },
+              "unjudged_classifier_terminations": 0
+            },
+            "eval_interventions_present": 0,
+            "eval_missed_success_timeouts": 0,
+            "eval_n_episodes": 20,
+            "eval_success": {
+              "ci95": [
+                0.0,
+                0.16112515805281938
+              ],
+              "k": 0,
+              "n": 20,
+              "rate": 0.0
+            },
+            "eval_unjudged": 0,
+            "train_false_success_terminations": {
+              "count": 6,
+              "per_episode": {
+                "ci95": [
+                  0.011905530664315073,
+                  0.05526441858849247
+                ],
+                "k": 6,
+                "n": 232,
+                "rate": 0.02586206896551724
+              },
+              "share_of_classifier_terminations": {
+                "ci95": [
+                  0.016770425100627574,
+                  0.07705403561738483
+                ],
+                "k": 6,
+                "n": 165,
+                "rate": 0.03636363636363636
+              },
+              "unjudged_classifier_terminations": 0
+            },
+            "train_interventions": {
+              "episodes_unknown": 0,
+              "episodes_with_intervention": 228,
+              "intervention_steps": 17754,
+              "intervention_time_s": 1775.4,
+              "intervention_time_unknown_episodes": 0,
+              "step_intervention_rate": 0.5918394559637309
+            },
+            "train_interventions_human_reported": {
+              "episodes_reported": 0,
+              "episodes_unreported": 232,
+              "episodes_with_intervention": 0
+            },
+            "train_missed_success_timeouts": 1,
+            "train_n_episodes": 232
+          },
+          "wall_clock_s": 5120.0
+        }
+      ],
+      "train_false_success_terminations_total": 8,
+      "train_intervention_time_s": {
+        "max": 1775.4,
+        "mean": 1772.35,
+        "min": 1769.3,
+        "n": 2,
+        "n_missing": 0,
+        "sd": 4.313351365238037
+      },
+      "wall_clock_s": {
+        "max": 14959.0,
+        "mean": 10039.5,
+        "min": 5120.0,
+        "n": 2,
+        "n_missing": 0,
+        "sd": 6957.223620094441
+      }
+    },
+    "C_vlm_only": {
+      "eval_success_pooled": {
+        "ci95": [
+          0.0044268315026814095,
+          0.1288136896347409
+        ],
+        "k": 1,
+        "n": 40,
+        "rate": 0.025
+      },
+      "eval_success_rate_across_seeds": {
+        "max": 0.05,
+        "mean": 0.025,
+        "min": 0.0,
+        "n": 2,
+        "n_missing": 0,
+        "sd": 0.03535533905932738
+      },
+      "n_runs_completed": 2,
+      "n_runs_failed": 0,
+      "n_runs_planned": 2,
+      "per_seed_eval_success_rate": [
+        0.0,
+        0.05
+      ],
+      "runs": [
+        {
+          "replicate": 0,
+          "run_id": "run-3735db43",
+          "status": "completed",
+          "summary": {
+            "eval_false_success_terminations": {
+              "count": 0,
+              "per_episode": {
+                "ci95": [
+                  0.0,
+                  0.16112515805281938
+                ],
+                "k": 0,
+                "n": 20,
+                "rate": 0.0
+              },
+              "share_of_classifier_terminations": {
+                "ci95": null,
+                "k": 0,
+                "n": 0,
+                "rate": null
+              },
+              "unjudged_classifier_terminations": 0
+            },
+            "eval_interventions_present": 0,
+            "eval_missed_success_timeouts": 0,
+            "eval_n_episodes": 20,
+            "eval_success": {
+              "ci95": [
+                0.0,
+                0.16112515805281938
+              ],
+              "k": 0,
+              "n": 20,
+              "rate": 0.0
+            },
+            "eval_unjudged": 0,
+            "train_false_success_terminations": {
+              "count": 2,
+              "per_episode": {
+                "ci95": [
+                  0.0030523748459926198,
+                  0.03960100089958458
+                ],
+                "k": 2,
+                "n": 180,
+                "rate": 0.011111111111111112
+              },
+              "share_of_classifier_terminations": {
+                "ci95": [
+                  0.004824418781068852,
+                  0.061718026459918675
+                ],
+                "k": 2,
+                "n": 114,
+                "rate": 0.017543859649122806
+              },
+              "unjudged_classifier_terminations": 0
+            },
+            "train_interventions": {
+              "episodes_unknown": 6,
+              "episodes_with_intervention": 170,
+              "intervention_steps": 15327,
+              "intervention_time_s": 1532.7,
+              "intervention_time_unknown_episodes": 0,
+              "step_intervention_rate": 0.5373934995266646
+            },
+            "train_interventions_human_reported": {
+              "episodes_reported": 0,
+              "episodes_unreported": 180,
+              "episodes_with_intervention": 0
+            },
+            "train_missed_success_timeouts": 0,
+            "train_n_episodes": 180
+          },
+          "wall_clock_s": 4390.0
+        },
+        {
+          "replicate": 1,
+          "run_id": "run-aeda90ca",
+          "status": "completed",
+          "summary": {
+            "eval_false_success_terminations": {
+              "count": 2,
+              "per_episode": {
+                "ci95": [
+                  0.027866481213768224,
+                  0.3010336452284873
+                ],
+                "k": 2,
+                "n": 20,
+                "rate": 0.1
+              },
+              "share_of_classifier_terminations": {
+                "ci95": [
+                  0.2076596008020477,
+                  0.9385080552796037
+                ],
+                "k": 2,
+                "n": 3,
+                "rate": 0.6666666666666666
+              },
+              "unjudged_classifier_terminations": 0
+            },
+            "eval_interventions_present": 0,
+            "eval_missed_success_timeouts": 0,
+            "eval_n_episodes": 20,
+            "eval_success": {
+              "ci95": [
+                0.008881448800795402,
+                0.23613119344674205
+              ],
+              "k": 1,
+              "n": 20,
+              "rate": 0.05
+            },
+            "eval_unjudged": 0,
+            "train_false_success_terminations": {
+              "count": 1,
+              "per_episode": {
+                "ci95": [
+                  0.0007884912109385606,
+                  0.024849769933145915
+                ],
+                "k": 1,
+                "n": 224,
+                "rate": 0.004464285714285714
+              },
+              "share_of_classifier_terminations": {
+                "ci95": [
+                  0.0009868523514691765,
+                  0.030961365839147145
+                ],
+                "k": 1,
+                "n": 179,
+                "rate": 0.00558659217877095
+              },
+              "unjudged_classifier_terminations": 0
+            },
+            "train_interventions": {
+              "episodes_unknown": 5,
+              "episodes_with_intervention": 218,
+              "intervention_steps": 17645,
+              "intervention_time_s": 1764.5,
+              "intervention_time_unknown_episodes": 0,
+              "step_intervention_rate": 0.6088891956244177
+            },
+            "train_interventions_human_reported": {
+              "episodes_reported": 0,
+              "episodes_unreported": 224,
+              "episodes_with_intervention": 0
+            },
+            "train_missed_success_timeouts": 0,
+            "train_n_episodes": 224
+          },
+          "wall_clock_s": 5123.0
+        }
+      ],
+      "train_false_success_terminations_total": 3,
+      "train_intervention_time_s": {
+        "max": 1764.5,
+        "mean": 1648.6,
+        "min": 1532.7,
+        "n": 2,
+        "n_missing": 0,
+        "sd": 163.90735187904167
+      },
+      "wall_clock_s": {
+        "max": 5123.0,
+        "mean": 4756.5,
+        "min": 4390.0,
+        "n": 2,
+        "n_missing": 0,
+        "sd": 518.3092706097393
+      }
+    }
+  }
+}

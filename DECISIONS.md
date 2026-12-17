@@ -406,3 +406,9 @@ LeRobot `8c920c42` 코드를 다시 읽고, 노트북에서 실제 `ReplayBuffer
 - 19:26:16 리셋 직후 첫 동작에서 `ValueError: EE jump 0.182m > 0.05m` → actor 종료, 팔로워 토크 꺼짐(D-51과 같은 안전장치). 마지막 끝난 에피소드 환경 스텝 27,980.
 - 19:27:15 남은 양만 새 actor: `online.sh actor run-c587d55b --policy.online_steps=2020` (`actor_1216_192715`). 가중치 19:29:10 도착, 첫 에피소드는 사람이 끝까지 함. 19:33:14 `Policy loop finished`.
 - wandb 개입 기록: learner 체크포인트 저장(19:23–19:28) 동안 밀린 앞 actor 에피소드 행이 19:28:19에 한꺼번에 기록됨 → 시각으로 나누면 틀림. 기록 순서에서 스텝이 줄어드는 곳으로 구간을 나눔.
+
+## D-55 블라인드 해제와 최종 분석 (2026-12-17, 사용자 지시 "남은 거 다 진행")
+- 6 run·평가가 모두 끝난 뒤 `runs/blind/KEY_DO_NOT_OPEN.json`을 엶: A = run-21c2a0e2(rep0)·run-c587d55b(rep1), B = run-35e0a710(rep0)·run-e2ef3d66(rep1), C = run-3735db43(rep0)·run-aeda90ca(rep1).
+- 해제 전에 기록을 합쳐 커밋(3e83d08, `scripts/build_online_records.py`). 보상 0 학습 에피소드의 끝 원인은 길이로 추정(299 = 시간 초과, 그 밖 = A 키).
+- `online-summary --reference A_full_review`(D-30): B−A, C−A 모두 계산상 "비열등"이나 평가 성공 0–5%의 바닥 효과라 주 결론으로 쓰지 않음.
+- 사후 분석(사전 등록 아님): `scripts/cross_classifier.py`로 저장된 평가 장면(run 3–6)을 6개 분류기 모두에 넣음 → 보상 해킹 취약성은 조건보다 분류기 시드(rep1)를 따라감. 결과 `results/real/FINAL_REPORT.md`.
