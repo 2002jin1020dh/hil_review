@@ -412,3 +412,6 @@ LeRobot `8c920c42` 코드를 다시 읽고, 노트북에서 실제 `ReplayBuffer
 - 해제 전에 기록을 합쳐 커밋(3e83d08, `scripts/build_online_records.py`). 보상 0 학습 에피소드의 끝 원인은 길이로 추정(299 = 시간 초과, 그 밖 = A 키).
 - `online-summary --reference A_full_review`(D-30): B−A, C−A 모두 계산상 "비열등"이나 평가 성공 0–5%의 바닥 효과라 주 결론으로 쓰지 않음.
 - 사후 분석(사전 등록 아님): `scripts/cross_classifier.py`로 저장된 평가 장면(run 3–6)을 6개 분류기 모두에 넣음 → 보상 해킹 취약성은 조건보다 분류기 시드(rep1)를 따라감. 결과 `results/real/FINAL_REPORT.md`.
+
+## D-56 발표 영상용 시연 실행 demo-train (2026-12-17, 사용자 요청)
+- 최종발표 영상의 "학습 장면"을 찍기 위한 별도 실행. 실험 데이터(run-*)와 섞이지 않게 `runs/demo-train/`, `configs/main/online/demo-train.json`(run-aeda90ca = C rep1 설정에서 경로·이름만 바꿈) 사용. 분석·보고서 수치에는 쓰지 않음.
